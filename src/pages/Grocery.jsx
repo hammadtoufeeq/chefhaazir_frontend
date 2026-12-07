@@ -159,7 +159,7 @@ const Grocery = () => {
                                     </div>
                                     <div className="flex items-center gap-2">
                                         <Icon name="clock" size={14} className="text-[#17392C]" />
-                                        <span>Delivered before your slot starts</span>
+                                        <span>Chef brings it to your kitchen</span>
                                     </div>
                                 </div>
                             </div>
@@ -174,8 +174,8 @@ const Grocery = () => {
                                 Every grocery hub is lab-screened for zero synthetic dyes and temperature-controlled storage.
                             </p>
                             <div className="space-y-2 text-xs font-semibold text-[#17392C]">
-                                <div className="flex items-center gap-2"><Icon name="checkCircle" size={14} className="text-[#17392C]"/> Fresh chakki atta milled every 48 hrs</div>
-                                <div className="flex items-center gap-2"><Icon name="checkCircle" size={14} className="text-[#17392C]"/> Delivered to the chef before your slot starts</div>
+                                <div className="flex items-center gap-2"><Icon name="checkCircle" size={14} className="text-[#17392C]"/> Fresh chakki atta milled every 48 hours</div>
+                                <div className="flex items-center gap-2"><Icon name="checkCircle" size={14} className="text-[#17392C]"/> Fresh groceries sealed and checked</div>
                                 <div className="flex items-center gap-2"><Icon name="checkCircle" size={14} className="text-[#17392C]"/> Instant replacement if quality falls short</div>
                             </div>
                         </div>
