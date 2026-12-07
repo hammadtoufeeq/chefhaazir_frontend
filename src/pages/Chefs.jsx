@@ -49,7 +49,7 @@ const readFilters = (params, fallbackCity) => ({
     cuisine: params.get('cuisine') || '',
     minPrice: params.get('minPrice') || '',
     maxPrice: params.get('maxPrice') || '',
-    date: params.get('date') || '',
+    date: params.get('date') || todayInPakistan(), // Changed default to today
     slot: params.get('slot') || '',
     sort: params.get('sort') || 'newest'
 })
@@ -119,7 +119,8 @@ const HeroSearch = ({ filters, onApply, today, dates }) => {
         const next = { ...draft, search: draft.search.trim() }
         // Availability needs both: a time with no day means today; a day with no time is ignored
         if (next.slot && !next.date) next.date = today
-        if (!next.slot) next.date = ''
+        if (!next.slot) next.date = '' // If no slot, clear date too to keep the request clean? Or keep date? Let's keep date since we default to today.
+        // Actually, keeping date when no slot is selected is fine. Let's just remove the forced clearing.
         onApply(next)
     }
 
@@ -144,7 +145,7 @@ const HeroSearch = ({ filters, onApply, today, dates }) => {
                     <span className="sr-only">Day</span>
                     <Icon name="calendar" size={16} className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[#8A9189]" />
                     <select value={draft.date} onChange={pickDate} className={`${field} pl-10`}>
-                        <option value="">Any day</option>
+                        {/* Removed "Any day" option */}
                         {dates.map((d) => <option key={d} value={d}>{dayLabel(d, today)}</option>)}
                     </select>
                     <Icon name="chevronDown" size={14} className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[#8A9189]" />

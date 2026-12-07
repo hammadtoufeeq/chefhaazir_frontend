@@ -5,6 +5,7 @@ import Navbar from './components/Navbar'
 import Footer from './components/Footer'
 import Home from './pages/Home'
 import ComingSoon from './pages/ComingSoon'
+
 // Pages load on demand, so the first visit downloads only what it shows
 const Chefs = lazy(() => import('./pages/Chefs'))
 const ChefProfile = lazy(() => import('./pages/ChefProfile'))
@@ -20,16 +21,15 @@ const BookingRequest = lazy(() => import('./pages/BookingRequest'))
 const ChefDashboard = lazy(() => import('./pages/ChefDashboard'))
 const AdminDashboard = lazy(() => import('./pages/AdminDashboard'))
 const GroceryOwnerDashboard = lazy(() => import('./pages/GroceryOwnerDashboard'))
+const Settings = lazy(() => import('./pages/Settings'))
 import { useAuth } from './context/AuthContext'
 
-// Shown for the split second a page's code is loading
 const PageLoading = () => (
     <div className="flex min-h-[60vh] items-center justify-center" role="status" aria-label="Loading">
         <span className="h-8 w-8 animate-spin rounded-full border-[3px] border-sage border-t-transparent" />
     </div>
 )
 
-// Each page fades in when the route changes
 const Page = ({ children }) => (
     <motion.main initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.25 }}>
         {children}
@@ -40,7 +40,6 @@ const App = () => {
     const location = useLocation()
     const { user, isLoading } = useAuth()
 
-    // New page starts at the top; links like /#how-it-works scroll to that section
     useEffect(() => {
         if (location.hash) {
             const t = setTimeout(() => document.querySelector(location.hash)?.scrollIntoView({ behavior: 'smooth' }), 350)
@@ -49,14 +48,18 @@ const App = () => {
         window.scrollTo(0, 0)
     }, [location.pathname, location.hash])
 
-    if (!isLoading && user?.role === 'chef' && !location.pathname.startsWith('/chef')) return <Navigate to="/chef" replace />
-    if (!isLoading && user?.role === 'grocery_owner' && !location.pathname.startsWith('/store')) return <Navigate to="/store" replace />
+    // Role guards — settings is exempt so all logged-in users can reach it
+    const isSettings = location.pathname === '/settings'
+    if (!isLoading && !isSettings && user?.role === 'chef' && !location.pathname.startsWith('/chef')) return <Navigate to="/chef" replace />
+    if (!isLoading && !isSettings && user?.role === 'grocery_owner' && !location.pathname.startsWith('/store')) return <Navigate to="/store" replace />
 
     if (location.pathname === '/chef' || location.pathname.startsWith('/chef/')) return <Suspense fallback={<PageLoading />}><ChefDashboard /></Suspense>
     if (location.pathname === '/admin') return <Suspense fallback={<PageLoading />}><AdminDashboard /></Suspense>
     if (location.pathname === '/store' || location.pathname.startsWith('/store/')) return <Suspense fallback={<PageLoading />}><GroceryOwnerDashboard /></Suspense>
 
-    // Sign-up and login have their own quiet layout, without the main navbar and footer
+    // Settings uses its own quiet layout (no customer Navbar/Footer) so dashboards don't inherit them
+    if (location.pathname === '/settings') return <div className="overflow-x-clip"><Suspense fallback={<PageLoading />}><Settings /></Suspense></div>
+
     if (location.pathname === '/signup') return <div className="overflow-x-clip"><Suspense fallback={<PageLoading />}><Signup /></Suspense></div>
     if (location.pathname === '/login') return <div className="overflow-x-clip"><Suspense fallback={<PageLoading />}><Login /></Suspense></div>
 

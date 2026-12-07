@@ -12,6 +12,7 @@ import SafeImage from '../components/SafeImage'
 import Icon from '../components/Icon'
 import ConfirmDialog from '../components/ConfirmDialog'
 import ChefNotificationsBell from '../components/ChefNotificationsBell'
+import AccountMenu from '../components/AccountMenu'
 import Contact from './Contact'
 
 const NAV = [
@@ -572,8 +573,8 @@ const BookingWorkspace = ({ mode, pendingCount }) => {
                                 type="button"
                                 onClick={() => setStatus(value)}
                                 className={`shrink-0 rounded-lg px-4 py-2 text-[11px] font-bold transition-all duration-200 ${isActive
-                                        ? 'bg-sage-dark text-white shadow-md'
-                                        : 'text-ink/60 hover:bg-white/60 hover:text-ink'
+                                    ? 'bg-sage-dark text-white shadow-md'
+                                    : 'text-ink/60 hover:bg-white/60 hover:text-ink'
                                     }`}
                             >
                                 {title}
@@ -879,7 +880,10 @@ const ChefDashboard = () => {
         <div className="min-h-screen bg-[#fbfaf8] text-ink">
             <header className="sticky top-0 z-40 border-b border-line bg-white/95 backdrop-blur-md">
                 <div className="mx-auto flex h-[68px] max-w-[1600px] items-center justify-between gap-3 px-4 lg:px-7">
-                    <Link to="/chef" className="flex min-w-[205px] flex-col border-r border-line pr-5 leading-none"><span className="font-serif text-[22px] font-semibold tracking-tight text-rust">skillet <span className="text-ink">Chef Haazir</span></span><span className="mt-1 text-[8px] font-bold uppercase tracking-[0.14em] text-muted">Chef portal / apna kitchen</span></Link>
+                    <Link to="/chef" className="flex min-w-[205px] flex-col border-r border-line pr-5 leading-none">
+                        <span className="font-serif text-[22px] font-semibold tracking-tight text-rust">skillet <span className="text-ink">Chef Haazir</span></span>
+                        <span className="mt-1 text-[8px] font-bold uppercase tracking-[0.14em] text-muted">Chef portal / apna kitchen</span>
+                    </Link>
                     <nav aria-label="Chef top navigation" className="hidden items-center gap-6 text-[13px] font-semibold sm:flex">
                         {TOP_NAV.map((item) => <NavLink key={item.to} to={item.to} end={item.exact} className={({ isActive }) => `transition ${isActive ? 'text-rust' : 'text-ink/65 hover:text-ink'}`}>{item.label}</NavLink>)}
                     </nav>
@@ -887,14 +891,7 @@ const ChefDashboard = () => {
                         {profile?.approvalStatus === 'approved' && <span className="hidden rounded-full bg-sage-soft px-3 py-1.5 text-[9px] font-bold text-sage-dark md:block">APPROVED CHEF</span>}
                         <Link to="/chef/contact" className="hidden items-center gap-2 rounded-lg bg-sage-dark px-3 py-2 text-[11px] font-bold text-white hover:bg-sage md:flex"><Icon name="chat" size={13} /> Help &amp; Concierge</Link>
                         <ChefNotificationsBell user={user} dark={false} />
-                        <div className="hidden items-center gap-2 border-l border-line pl-2 text-right sm:flex"><div><p className="text-[11px] font-bold">{profile?.name || user.name}</p><p className="text-[9px] text-muted">Partner chef</p></div><button
-                            type="button"
-                            onClick={logout}
-                            className="group flex items-center gap-2 rounded-lg border border-line bg-white px-3 py-2 text-[11px] font-bold text-ink transition-all hover:border-rust/30 hover:bg-rust-soft hover:text-rust hover:shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rust/20"
-                        >
-                            <Icon name="logout" size={14} className="transition-transform group-hover:-translate-x-0.5" />
-                            Log out
-                        </button></div>
+                        <AccountMenu user={user} logout={logout} />
                     </div>
                 </div>
             </header>

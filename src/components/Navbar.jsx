@@ -19,8 +19,6 @@ const links = [
 
 const initials = (name = '') => name.split(' ').map((p) => p[0]).slice(0, 2).join('').toUpperCase()
 
-// Search icon that opens a small name search, sending the visitor to /chefs?search=
-// Search icon that opens a small name search, sending the visitor to /chefs?search=
 const SearchButton = () => {
     const [open, setOpen] = useState(false)
     const [term, setTerm] = useState('')
@@ -95,7 +93,6 @@ const SearchButton = () => {
     )
 }
 
-// showToast: only one bell on the page shows the pop-up (the navbar is rendered twice: desktop and mobile)
 const CustomerNotificationsBell = ({ user, showToast = true }) => {
     const userKey = user?.id || user?.email || 'customer'
     const storageKey = `chefhaazir-read-notifications:${userKey}`
@@ -171,55 +168,78 @@ const CustomerNotificationsBell = ({ user, showToast = true }) => {
 
 import ChefNotificationsBell from './ChefNotificationsBell'
 
-// Picks the right bell for the role. Separate components keep React's hook order stable
-// when the user logs in or out.
 const Bell = ({ role, user, showToast }) => {
     if (role === 'user') return <CustomerNotificationsBell user={user} showToast={showToast} />
     if (role === 'chef') return <ChefNotificationsBell user={user} showToast={showToast} dark={true} />
     return null
 }
 
-// Logged-in avatar with a small menu
+// FIXED: Account Menu with createPortal
 const AccountMenu = ({ user, logout }) => {
     const [open, setOpen] = useState(false)
-    const ref = useRef(null)
+    const [coords, setCoords] = useState({ top: 0, left: 0 })
+    const buttonRef = useRef(null)
+    const menuRef = useRef(null)
     const navigate = useNavigate()
+
+    const handleOpen = () => {
+        if (buttonRef.current) {
+            const rect = buttonRef.current.getBoundingClientRect()
+            setCoords({ top: rect.bottom + 8, right: window.innerWidth - rect.right })
+        }
+        setOpen(!open)
+    }
 
     useEffect(() => {
         if (!open) return
-        const close = (e) => { if (!ref.current?.contains(e.target)) setOpen(false) }
+        const close = (e) => {
+            if (!buttonRef.current?.contains(e.target) && !menuRef.current?.contains(e.target)) setOpen(false)
+        }
+        const esc = (e) => { if (e.key === 'Escape') setOpen(false) }
         document.addEventListener('mousedown', close)
-        return () => document.removeEventListener('mousedown', close)
+        document.addEventListener('keydown', esc)
+        return () => {
+            document.removeEventListener('mousedown', close)
+            document.removeEventListener('keydown', esc)
+        }
     }, [open])
 
     return (
-        <div ref={ref} className="relative">
-            <button type="button" onClick={() => setOpen(!open)} aria-label="Account menu" aria-expanded={open} className="flex h-9 w-9 items-center justify-center rounded-full bg-[#F2C08F] text-[12px] font-bold text-[#17392C] shadow-sm ring-2 ring-white/15 transition hover:bg-[#F6CFA6]">
+        <div className="relative">
+            <button ref={buttonRef} type="button" onClick={handleOpen} aria-label="Account menu" aria-expanded={open} className="flex h-9 w-9 items-center justify-center rounded-full bg-[#F2C08F] text-[12px] font-bold text-[#17392C] shadow-sm ring-2 ring-white/15 transition hover:bg-[#F6CFA6]">
                 {initials(user.name)}
             </button>
-            <AnimatePresence>
-                {open && (
-                    <motion.div
-                        initial={{ opacity: 0, y: -6 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        exit={{ opacity: 0, y: -6 }}
-                        transition={{ duration: 0.15 }}
-                        className="absolute right-0 top-full z-50 mt-2 w-56 rounded-2xl border border-line bg-white p-2 shadow-lift"
-                    >
-                        <div className="border-b border-line px-3 pb-2.5 pt-1.5">
-                            <p className="truncate text-sm font-semibold">{user.name}</p>
-                            <p className="truncate text-xs text-muted">{user.email}</p>
-                        </div>
-                        <Link to={homeFor[user.role]?.to || '/'} onClick={() => setOpen(false)} className="mt-1 flex items-center gap-2 rounded-lg px-3 py-2 text-sm hover:bg-sand">
-                            <Icon name={user.role === 'user' ? 'calendar' : 'chef'} size={16} />
-                            {homeFor[user.role]?.label}
-                        </Link>
-                        <button type="button" onClick={() => { logout(); setOpen(false); navigate('/') }} className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-sm text-rust hover:bg-rust-soft">
-                            <Icon name="logout" size={16} /> Log out
-                        </button>
-                    </motion.div>
-                )}
-            </AnimatePresence>
+            {createPortal(
+                <AnimatePresence>
+                    {open && (
+                        <motion.div
+                            ref={menuRef}
+                            initial={{ opacity: 0, y: -6 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            exit={{ opacity: 0, y: -6 }}
+                            transition={{ duration: 0.15 }}
+                            style={{ top: coords.top, right: coords.right }}
+                            className="fixed z-[100] w-56 rounded-2xl border border-line bg-white p-2 shadow-lift"
+                        >
+                            <div className="border-b border-line px-3 pb-2.5 pt-1.5">
+                                <p className="truncate text-sm font-semibold text-ink">{user.name}</p>
+                                <p className="truncate text-xs text-muted">{user.email}</p>
+                            </div>
+                            <Link to={homeFor[user.role]?.to || '/'} onClick={() => setOpen(false)} className="mt-1 flex items-center gap-2 rounded-lg px-3 py-2 text-sm text-ink hover:bg-sand">
+                                <Icon name={user.role === 'user' ? 'calendar' : 'chef'} size={16} />
+                                {homeFor[user.role]?.label}
+                            </Link>
+                            <Link to="/settings" onClick={() => setOpen(false)} className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm text-ink hover:bg-sand">
+                                <Icon name="settings" size={16} /> Settings
+                            </Link>
+                            <button type="button" onClick={() => { logout(); setOpen(false); navigate('/') }} className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-sm text-rust hover:bg-rust-soft border-t border-line mt-1 pt-2">
+                                <Icon name="logout" size={16} /> Log out
+                            </button>
+                        </motion.div>
+                    )}
+                </AnimatePresence>,
+                document.body
+            )}
         </div>
     )
 }
@@ -301,6 +321,11 @@ const Navbar = () => {
                                     {link.label}
                                 </NavLink>
                             ))}
+                            {user && (
+                                <Link to="/settings" onClick={() => setOpen(false)} className="rounded-lg px-3 py-2.5 font-semibold text-white/85">
+                                    Settings
+                                </Link>
+                            )}
                             <div className="mt-3 flex gap-3">
                                 {user ? (
                                     <>

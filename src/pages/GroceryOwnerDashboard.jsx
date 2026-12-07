@@ -8,7 +8,7 @@ import { groceryCategories, categoryStyle } from '../constants/grocery'
 import { slotLabel } from '../lib/time'
 import Icon from '../components/Icon'
 import toast from '../lib/toast'
-
+import AccountMenu from '../components/AccountMenu'
 // ---------------------------------------------------------------------------
 // Order journey for a grocery store:
 //   ordered (new) -> packed (cart ready) -> out_for_delivery (shipped) -> delivered_to_chef (completed)
@@ -576,18 +576,24 @@ const GroceryOwnerDashboard = () => {
         <div className="min-h-screen bg-[#fbfaf8] text-ink">
             <header className="sticky top-0 z-40 border-b border-line bg-white/95 backdrop-blur-md">
                 <div className="mx-auto flex h-[68px] max-w-[1600px] items-center justify-between gap-3 px-4 lg:px-7">
-                    <Link to="/store" className="flex flex-col leading-none"><span className="font-serif text-[22px] font-semibold tracking-tight text-rust">Chef Haazir</span><span className="mt-1 text-[8px] font-bold uppercase tracking-[0.14em] text-muted">Grocery partner portal</span></Link>
+                    <Link to="/store" className="flex flex-col leading-none">
+                        <span className="font-serif text-[22px] font-semibold tracking-tight text-rust">Chef Haazir</span>
+                        <span className="mt-1 text-[8px] font-bold uppercase tracking-[0.14em] text-muted">Grocery partner portal</span>
+                    </Link>
                     <div className="flex items-center gap-2 sm:gap-3">
                         <span className={`hidden rounded-full px-3 py-1.5 text-[9px] font-bold uppercase tracking-wide sm:inline-flex ${active ? 'bg-sage-soft text-sage-dark' : 'bg-orange-100 text-rust'}`}>{active ? `${store.city} store · live` : 'Store not active'}</span>
-                        <Link to="/store/orders" aria-label={`${counts.ordered || 0} new orders`} className="relative flex h-9 w-9 items-center justify-center rounded-full hover:bg-stone-100"><Icon name="bell" size={17} />{counts.ordered > 0 && <span className="absolute right-0.5 top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-rust px-1 text-[9px] font-bold text-white ring-2 ring-white">{counts.ordered}</span>}</Link>
-                        <div className="hidden text-right sm:block"><p className="max-w-32 truncate text-[11px] font-bold">{user.name}</p><p className="text-[9px] text-muted">Store owner</p></div>
-                        <button type="button" onClick={signOut} aria-label="Log out" className="flex h-9 w-9 items-center justify-center rounded-full bg-stone-100 text-muted hover:bg-rust-soft hover:text-rust"><Icon name="logout" size={15} /></button>
+                        <Link to="/store/orders" aria-label={`${counts.ordered || 0} new orders`} className="relative flex h-9 w-9 items-center justify-center rounded-full hover:bg-stone-100">
+                            <Icon name="bell" size={17} />
+                            {counts.ordered > 0 && <span className="absolute right-0.5 top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-rust px-1 text-[9px] font-bold text-white ring-2 ring-white">{counts.ordered}</span>}
+                        </Link>
+                        <AccountMenu user={user} logout={logout} />
                     </div>
                 </div>
                 <nav aria-label="Store sections" className="flex gap-1 overflow-x-auto border-t border-line px-3 py-2 lg:hidden">
                     {NAV.map((item) => (
                         <NavLink key={item.to} to={item.to} end={item.exact} className={({ isActive }) => `flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1.5 text-[11px] font-semibold ${isActive ? 'bg-sage-dark text-white' : 'text-muted hover:bg-stone-100'}`}>
-                            {item.label}{navCounts[item.countKey] > 0 && <span className="rounded-full bg-rust px-1.5 text-[9px] font-bold text-white">{navCounts[item.countKey]}</span>}
+                            {item.label}
+                            {navCounts[item.countKey] > 0 && <span className="rounded-full bg-rust px-1.5 text-[9px] font-bold text-white">{navCounts[item.countKey]}</span>}
                         </NavLink>
                     ))}
                 </nav>
@@ -603,7 +609,7 @@ const GroceryOwnerDashboard = () => {
                             <p className="flex items-center gap-2 font-bold text-muted"><Icon name="truck" size={13} className="text-sage" /> How it works</p>
                             <ol className="mt-2 space-y-1 text-ink/75"><li>1. Add items to cart</li><li>2. Mark packed</li><li>3. Ship to chef</li><li>4. Mark delivered</li></ol>
                         </div>
-                        <button type="button" onClick={signOut} className="flex items-center gap-2 px-3 text-[11px] font-semibold text-muted hover:text-rust"><Icon name="logout" size={15} /> Log out</button>
+                        
                     </div>
                 </aside>
 

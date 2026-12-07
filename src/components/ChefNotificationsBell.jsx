@@ -100,11 +100,12 @@ const ChefNotificationsBell = ({ user, showToast = true, dark = true }) => {
         markRead(notification.id)
         setOpen(false)
         setToast(null)
-        if (notification.type === 'new_order') {
-            // Route to the Bookings page, Pending filter, and highlight the specific booking
+
+        if (notification.type === 'payment_due') {
+            navigate('/chef/earnings')
+        } else if (notification.type === 'new_order') {
             navigate(`/chef/bookings?status=pending&bookingId=${notification.bookingId}`)
         } else {
-            // Route to the Bookings page with the grocery modal open
             navigate(`/chef/bookings?bookingId=${notification.bookingId}&openGrocery=true`)
         }
     }
@@ -168,6 +169,7 @@ const ChefNotificationsBell = ({ user, showToast = true, dark = true }) => {
                                     {notifications.map((n) => {
                                         const unread = !readIds.includes(n.id)
                                         const isNewOrder = n.type === 'new_order'
+                                        const isPaymentDue = n.type === 'payment_due'
                                         return (
                                             <li key={n.id}>
                                                 <button
@@ -180,12 +182,14 @@ const ChefNotificationsBell = ({ user, showToast = true, dark = true }) => {
                                                     {/* Icon */}
                                                     <span
                                                         className={`mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-xl ${
-                                                            isNewOrder
-                                                                ? 'bg-amber-100 text-amber-900'
-                                                                : 'bg-sage-soft text-sage-dark'
+                                                            isPaymentDue
+                                                                ? 'bg-rust-soft text-rust'
+                                                                : isNewOrder
+                                                                    ? 'bg-amber-100 text-amber-900'
+                                                                    : 'bg-sage-soft text-sage-dark'
                                                         }`}
                                                     >
-                                                        <Icon name={isNewOrder ? 'bell' : 'truck'} size={16} />
+                                                        <Icon name={isPaymentDue ? 'wallet' : isNewOrder ? 'bell' : 'truck'} size={16} />
                                                     </span>
 
                                                     {/* Details */}
@@ -202,7 +206,7 @@ const ChefNotificationsBell = ({ user, showToast = true, dark = true }) => {
                                                             {n.message}
                                                         </p>
                                                         <p className="mt-1 text-[10px] font-semibold text-rust">
-                                                            {isNewOrder ? 'View request details →' : 'View grocery status →'}
+                                                            {isPaymentDue ? 'Pay platform due →' : isNewOrder ? 'View request details →' : 'View grocery status →'}
                                                         </p>
                                                     </div>
 
@@ -250,17 +254,19 @@ const ChefNotificationsBell = ({ user, showToast = true, dark = true }) => {
                             <div className="flex items-start gap-3">
                                 <span
                                     className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl shadow-xs ${
-                                        toast.type === 'new_order'
-                                            ? 'bg-amber-100 text-amber-900'
-                                            : 'bg-sage-dark text-white'
+                                        toast.type === 'payment_due'
+                                            ? 'bg-rust-soft text-rust'
+                                            : toast.type === 'new_order'
+                                                ? 'bg-amber-100 text-amber-900'
+                                                : 'bg-sage-dark text-white'
                                     }`}
                                 >
-                                    <Icon name={toast.type === 'new_order' ? 'bell' : 'truck'} size={20} />
+                                    <Icon name={toast.type === 'payment_due' ? 'wallet' : toast.type === 'new_order' ? 'bell' : 'truck'} size={20} />
                                 </span>
                                 <div className="min-w-0 flex-1">
                                     <div className="flex items-center gap-2">
                                         <span className="text-[10px] font-bold uppercase tracking-wider text-rust">
-                                            {toast.type === 'new_order' ? 'New Request Alert' : 'Grocery Dispatch'}
+                                            {toast.type === 'payment_due' ? 'Payment Overdue' : toast.type === 'new_order' ? 'New Request Alert' : 'Grocery Dispatch'}
                                         </span>
                                         <span className="h-1.5 w-1.5 rounded-full bg-rust" />
                                     </div>
@@ -276,7 +282,7 @@ const ChefNotificationsBell = ({ user, showToast = true, dark = true }) => {
                                             onClick={() => handleNotificationClick(toast)}
                                             className="inline-flex items-center gap-1.5 rounded-lg bg-sage-dark px-3 py-1.5 text-[11px] font-bold text-white shadow-xs hover:bg-sage"
                                         >
-                                            {toast.type === 'new_order' ? 'Open pending order' : 'View grocery status'}
+                                            {toast.type === 'payment_due' ? 'Pay now' : toast.type === 'new_order' ? 'Open pending order' : 'View grocery status'}
                                             <Icon name="arrowRight" size={13} />
                                         </button>
                                         <button
