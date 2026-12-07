@@ -175,7 +175,7 @@ const Grocery = () => {
                             </p>
                             <div className="space-y-2 text-xs font-semibold text-[#17392C]">
                                 <div className="flex items-center gap-2"><Icon name="checkCircle" size={14} className="text-[#17392C]"/> Fresh chakki atta milled every 48 hrs</div>
-                                <div className="flex items-center gap-2"><Icon name="checkCircle" size={14} className="text-[#17392C]"/> Arrives 15 mins before your chef</div>
+                                <div className="flex items-center gap-2"><Icon name="checkCircle" size={14} className="text-[#17392C]"/> Delivered to the chef before your slot starts</div>
                                 <div className="flex items-center gap-2"><Icon name="checkCircle" size={14} className="text-[#17392C]"/> Instant replacement if quality falls short</div>
                             </div>
                         </div>
