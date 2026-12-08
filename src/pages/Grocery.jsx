@@ -191,7 +191,7 @@ const Grocery = () => {
 
                         {isLoading ? (
                             <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
-                                {[0, 1, 2, 3].map((i) => <div key={i} className="h-[450px] animate-pulse rounded-3xl bg-[#F5F0E4]" />)}
+                                {[0, 1, 2, 3].map((i) => <div key={i} className="h-112.5 animate-pulse rounded-3xl bg-[#F5F0E4]" />)}
                             </div>
                         ) : isError ? (
                             <div className="rounded-3xl border border-[#E9E3D3] bg-white p-10 text-center">
