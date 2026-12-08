@@ -79,7 +79,7 @@ const BookingCard = ({ booking, onCancel, onDetails, onReview, cancelling }) => 
         <article className={`overflow-hidden rounded-xl border border-line border-t-[3px] bg-white shadow-card ${booking.status === 'confirmed' ? 'border-t-sage' : booking.status === 'disputed' ? 'border-t-orange-700' : 'border-t-transparent'}`}>
             <div className="grid gap-4 p-4 sm:grid-cols-[minmax(0,1fr)_190px] sm:gap-6 sm:p-5">
                 <div className="flex min-w-0 gap-3.5">
-                    <img src={images.rotiThali} alt="Home cooked meal" className="h-[68px] w-[68px] shrink-0 rounded-lg object-cover" />
+                    <img src={booking.chef?.avatar || images.rotiThali} alt={booking.chef?.avatar ? `Chef ${name}` : "Home cooked meal"} className="h-[68px] w-[68px] shrink-0 rounded-lg object-cover" />
                     <div className="min-w-0 flex-1">
                         <div className="flex flex-wrap items-center gap-2">
                             <h2 className="font-serif text-[20px] font-semibold leading-tight">{name}</h2>

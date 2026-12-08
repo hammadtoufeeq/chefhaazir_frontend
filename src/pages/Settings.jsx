@@ -5,6 +5,7 @@ import { useAuth } from '../context/AuthContext'
 import { useCity } from '../context/CityContext'
 import api, { errorMessage } from '../lib/api'
 import Icon from '../components/Icon'
+import PhotoUploader from '../components/PhotoUploader'
 import cities from '../constants/cities'
 import toast from '../lib/toast'
 
@@ -108,6 +109,14 @@ export default function Settings() {
                 </div>
 
                 <div className="space-y-6">
+                    {(user.role === 'user' || user.role === 'chef') && (
+                        <div className="rounded-2xl border border-[#E9E3D3] bg-white p-6 shadow-sm sm:p-8">
+                            <h2 className="font-serif text-[20px] font-semibold text-[#17392C]">Profile Photo</h2>
+                            <p className="mb-5 mt-1 text-[12px] text-[#5E6B63]">{user.role === 'chef' ? 'Customers see this on your chef card and profile page.' : 'Chefs see this on your booking requests.'}</p>
+                            <PhotoUploader user={user} refreshKeys={user.role === 'chef' ? [['chefs'], ['chef']] : []} />
+                        </div>
+                    )}
+
                     {/* Profile Details Card */}
                     <div className="rounded-2xl border border-[#E9E3D3] bg-white p-6 shadow-sm sm:p-8">
                         <div className="mb-6 flex items-center gap-3">

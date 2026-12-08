@@ -9,6 +9,7 @@ import { cuisineDishes } from '../constants/cuisines'
 import { useAuth } from '../context/AuthContext'
 import { hasPendingSlotRequest } from '../lib/bookings'
 import SafeImage from '../components/SafeImage'
+import Avatar from '../components/Avatar'
 import Icon from '../components/Icon'
 import Reveal from '../components/Reveal'
 import { Stars, RatingBadge } from '../components/Stars'
@@ -91,7 +92,7 @@ const ChefReviews = ({ chefId, name }) => {
                         {reviews.map((r) => (
                             <li key={r.id} className="py-4">
                                 <div className="flex flex-wrap items-center justify-between gap-2">
-                                    <p className="flex items-center gap-2 text-[13px] font-bold"><span className="flex h-7 w-7 items-center justify-center rounded-full bg-sage-soft text-[11px] text-sage-dark">{r.reviewer[0]}</span>{r.reviewer} <Stars value={r.rating} size={13} /></p>
+                                    <p className="flex items-center gap-2 text-[13px] font-bold"><Avatar src={r.reviewerPhoto} name={r.reviewer} className="h-7 w-7 text-[11px]" tone="bg-sage-soft text-sage-dark" />{r.reviewer} <Stars value={r.rating} size={13} /></p>
                                     <p className="text-[11px] text-muted">{new Date(r.createdAt).toLocaleDateString('en-PK', { day: 'numeric', month: 'short', year: 'numeric' })}</p>
                                 </div>
                                 {r.comment && <p className="mt-2 pl-9 text-[13.5px] leading-relaxed text-ink/80">“{r.comment}”</p>}

@@ -36,7 +36,7 @@ export const images = {
     foodTable: unsplash('photo-1504674900247-0877df9cc836', 1200)     // plates of food on a table
 }
 
-// Chefs have no photo in the backend, so a chef card shows a dish from their main cuisine
+// A chef's own uploaded photo; until they add one, a dish from their main cuisine
 const cuisinePhoto = {
     'Desi': images.rotiThali,
     'BBQ': images.tikkaSkewers,
@@ -50,4 +50,4 @@ const cuisinePhoto = {
     'Breakfast': images.breakfast
 }
 
-export const chefPhoto = (chef) => cuisinePhoto[chef.cuisines?.[0]] || images.rotiThali
+export const chefPhoto = (chef) => chef?.photo || cuisinePhoto[chef?.cuisines?.[0]] || images.rotiThali

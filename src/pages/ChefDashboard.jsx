@@ -9,6 +9,8 @@ import cities from '../constants/cities'
 import cuisines from '../constants/cuisines'
 import { todayInPakistan, addDays, dateParts, slotLabel, SLOTS } from '../lib/time'
 import SafeImage from '../components/SafeImage'
+import PhotoUploader from '../components/PhotoUploader'
+import Avatar from '../components/Avatar'
 import Icon from '../components/Icon'
 import ConfirmDialog from '../components/ConfirmDialog'
 import ReviewDialog from '../components/ReviewDialog'
@@ -413,6 +415,7 @@ const BookingCard = ({ booking, onAction, onReview, busy, targetBookingId }) => 
                 <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
                     <div className="min-w-0 flex-1">
                         <div className="flex flex-wrap items-center gap-2">
+                            <Avatar src={booking.customer?.avatar} name={booking.customer?.name || 'Customer'} className="h-9 w-9 text-[12px]" />
                             <h3 className="font-serif text-[20px] font-semibold">{booking.customer?.name || 'Customer'}</h3>
                             <RatingBadge average={booking.customer?.ratingAverage || 0} count={booking.customer?.ratingCount || 0} newLabel="New customer" />
                             <StatusPill status={booking.status} />
@@ -774,7 +777,7 @@ const ProfileEditor = ({ profile, queryClient }) => {
     }
     return <div>
         <SectionHeading eyebrow="Your customer-facing listing" title="Profile & specialties" text="Keep your chef profile, cooking focus and rate up to date." />
-        <Panel className="mt-6 p-5 sm:p-7"><div className="flex flex-wrap items-center gap-4 border-b border-line pb-5"><SafeImage src={chefPhoto(profile)} alt="Food from your cuisine" className="h-20 w-20 rounded-xl" /><div><p className="font-serif text-[23px] font-semibold">{profile.name}</p><p className="mt-1 text-[12px] text-muted">{profile.email} · {profile.phone}</p><div className="mt-2"><StatusPill status={profile.approvalStatus === 'approved' ? 'completed' : profile.approvalStatus === 'rejected' ? 'disputed' : 'pending'} /></div></div></div>
+        <Panel className="mt-6 p-5 sm:p-7"><div className="mb-5 border-b border-line pb-5"><p className="mb-3 text-[11px] font-bold">Your photo</p><PhotoUploader user={{ name: profile.name, avatar: profile.photo }} hint="Customers see this on your chef card and profile page. Use a clear, friendly photo of your face. JPG, PNG or WebP, up to 2 MB." refreshKeys={[['chefs'], ['chef']]} /></div><div className="flex flex-wrap items-center gap-4 border-b border-line pb-5"><div><p className="font-serif text-[23px] font-semibold">{profile.name}</p><p className="mt-1 text-[12px] text-muted">{profile.email} · {profile.phone}</p><div className="mt-2"><StatusPill status={profile.approvalStatus === 'approved' ? 'completed' : profile.approvalStatus === 'rejected' ? 'disputed' : 'pending'} /></div></div></div>
             {notice && <p role="status" className="mt-4 rounded-lg bg-sage-soft px-4 py-3 text-[12px] text-sage-dark">{notice}</p>}
             <form onSubmit={submit} className="mt-5 grid gap-4 sm:grid-cols-2">
                 <label className="text-[11px] font-bold">Kitchen city<select value={draft.city} onChange={update('city')} className="mt-1.5 block w-full rounded-lg border border-line bg-white px-3 py-2.5 text-[12px] font-normal outline-none focus:border-sage">{cities.map((city) => <option key={city}>{city}</option>)}</select></label>
@@ -933,7 +936,8 @@ const ChefDashboard = () => {
     const { user, isLoading: authLoading, logout } = useAuth()
     const profileQuery = useQuery({ queryKey: ['chef-profile'], queryFn: async () => (await api.get('/chefs/me/profile')).data.profile ?? null, enabled: user?.role === 'chef', retry: false, refetchInterval: 30_000 })
     const pendingQuery = useQuery({ queryKey: ['chef-dashboard-analytics'], queryFn: fetchChefDashboard, enabled: user?.role === 'chef', staleTime: 30_000, refetchInterval: 30_000, refetchOnWindowFocus: true, select: (data) => data.analytics?.statusCounts?.pending || 0 })
-    const profile = profileQuery.data
+    // The chef's own photo lives on their account, so add it to the profile for previews
+    const profile = useMemo(() => profileQuery.data ? { ...profileQuery.data, photo: user?.avatar || null } : profileQuery.data, [profileQuery.data, user?.avatar])
     const pathname = location.pathname
     const current = pathname === '/chef' ? 'overview' : pathname.split('/')[2] || 'overview'
 

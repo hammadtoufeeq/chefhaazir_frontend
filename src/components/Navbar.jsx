@@ -5,6 +5,7 @@ import { AnimatePresence, motion } from 'framer-motion'
 import { useQuery } from '@tanstack/react-query'
 import api from '../lib/api'
 import Logo from './Logo'
+import Avatar from './Avatar'
 import Icon from './Icon'
 import CityPicker from './CityPicker'
 import { useAuth, homeFor } from '../context/AuthContext'
@@ -17,7 +18,6 @@ const links = [
     { to: '/contact', label: 'Contact' }
 ]
 
-const initials = (name = '') => name.split(' ').map((p) => p[0]).slice(0, 2).join('').toUpperCase()
 
 const SearchButton = () => {
     const [open, setOpen] = useState(false)
@@ -206,8 +206,8 @@ const AccountMenu = ({ user, logout }) => {
 
     return (
         <div className="relative">
-            <button ref={buttonRef} type="button" onClick={handleOpen} aria-label="Account menu" aria-expanded={open} className="flex h-9 w-9 items-center justify-center rounded-full bg-[#F2C08F] text-[12px] font-bold text-[#17392C] shadow-sm ring-2 ring-white/15 transition hover:bg-[#F6CFA6]">
-                {initials(user.name)}
+            <button ref={buttonRef} type="button" onClick={handleOpen} aria-label="Account menu" aria-expanded={open} className="rounded-full shadow-sm ring-2 ring-white/15 transition hover:opacity-90">
+                <Avatar src={user.avatar} name={user.name} />
             </button>
             {createPortal(
                 <AnimatePresence>

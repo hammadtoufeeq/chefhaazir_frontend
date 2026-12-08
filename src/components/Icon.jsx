@@ -13,6 +13,7 @@ const paths = {
     basket: <><path d="M4 10h16l-1.6 9H5.6L4 10Z" /><path d="m8 10 3-6m5 6-3-6M9 14v2m3-2v2m3-2v2" /></>,
     pot: <><path d="M4 10h16v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5v-5Z" /><path d="M2 10h20M9 4c0 1.5 1 1.5 1 3m4-3c0 1.5 1 1.5 1 3" /></>,
     chef: <><path d="M7 14v5h10v-5" /><path d="M7 14a4 4 0 0 1-1-7.9A4 4 0 0 1 12 4a4 4 0 0 1 6 2.1A4 4 0 0 1 17 14H7Z" /><path d="M7 17h10" /></>,
+    upload: <><path d="M12 16V4" /><path d="m7 9 5-5 5 5" /><path d="M5 20h14" /></>,
     user: <><circle cx="12" cy="8" r="4" /><path d="M4 20c1.5-3.5 4.5-5 8-5s6.5 1.5 8 5" /></>,
     phone: <><rect x="7" y="3" width="10" height="18" rx="2" /><path d="M11 18h2" /></>,
     heart: <path d="M12 20s-7.5-4.6-7.5-10A4.3 4.3 0 0 1 12 7.4 4.3 4.3 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10Z" />,

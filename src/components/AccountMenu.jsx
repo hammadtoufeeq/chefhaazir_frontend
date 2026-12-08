@@ -4,8 +4,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import { AnimatePresence, motion } from 'framer-motion'
 import { useAuth, homeFor } from '../context/AuthContext'
 import Icon from './Icon'
-
-const initials = (name = '') => name.split(' ').map((p) => p[0]).slice(0, 2).join('').toUpperCase()
+import Avatar from './Avatar'
 
 const AccountMenu = ({ user, logout, dark = false }) => {
     const [open, setOpen] = useState(false)
@@ -44,13 +43,13 @@ const AccountMenu = ({ user, logout, dark = false }) => {
                 onClick={handleOpen}
                 aria-label="Account menu"
                 aria-expanded={open}
-                className={`flex h-9 w-9 items-center justify-center rounded-full text-[12px] font-bold shadow-sm transition ${
+                className={`flex h-9 w-9 items-center justify-center overflow-hidden rounded-full text-[12px] font-bold shadow-sm transition ${
                     dark
                         ? 'bg-[#F2C08F] text-[#17392C] ring-2 ring-white/15 hover:bg-[#F6CFA6]'
                         : 'bg-rust text-white ring-2 ring-white/15 hover:bg-rust-dark'
                 }`}
             >
-                {initials(user.name)}
+                <Avatar src={user.avatar} name={user.name} className="h-9 w-9 text-[12px]" tone={dark ? 'bg-[#F2C08F] text-[#17392C]' : 'bg-rust text-white'} />
             </button>
             {createPortal(
                 <AnimatePresence>
