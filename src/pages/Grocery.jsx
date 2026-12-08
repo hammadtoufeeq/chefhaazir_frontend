@@ -14,7 +14,7 @@ const storeLink = (city) => `/grocery/${encodeURIComponent(city)}`
 const StoreCard = ({ store }) => (
     <Link to={storeLink(store.city)} className="group flex flex-col h-full overflow-hidden rounded-2xl border border-[#E9E3D3] bg-white shadow-card transition-all duration-300 hover:-translate-y-1 hover:shadow-lift">
         <div className="relative h-56 w-full bg-[#F5F0E4]">
-            <SafeImage src={images.spiceBowls} alt={`${store.name} groceries`} className="h-full" imgClassName="transition duration-500 group-hover:scale-105" />
+            <SafeImage src={images.groceryAisle} alt={`${store.name} groceries`} className="h-full" imgClassName="transition duration-500 group-hover:scale-105" />
             <div className="absolute left-3 top-3 flex gap-2">
                 <span className="flex items-center gap-1 rounded-full bg-white/95 px-2.5 py-1 text-[11px] font-bold text-[#17392C] shadow-sm">
                     <span className="h-1.5 w-1.5 rounded-full bg-[#C2E35A]"></span> Verified
@@ -76,7 +76,7 @@ const Grocery = () => {
                 text="Our own store in your city packs your order once the chef accepts the booking, and delivers it to the chef’s home before your slot. The chef brings everything to your kitchen."
                 stats={[[isLoading ? null : stores.length, 'City stores open'], [`Rs ${FREE_DELIVERY_FROM}`, 'Free delivery from'], ['1', 'Approved store per city']]}
                 checks={[['lock', 'Prices locked at booking'], ['truck', 'Delivered before your slot'], ['wallet', 'Pay the chef in cash']]}
-                photo={{ src: images.groceryShelves, alt: 'Shelves of fresh vegetables in a grocery store', tag: 'Fresh every morning', badge: ['truck', 'Packed once your chef accepts'], time: 'Before your slot', caption: ['Everything your chef needs, from chakki atta to desi ghee.', ''] }}
+                photo={{ src: images.vegStall, alt: 'A stall of fresh vegetables and fruit', tag: 'Fresh every morning', badge: ['truck', 'Packed once your chef accepts'], time: 'Before your slot', caption: ['Everything your chef needs, from chakki atta to desi ghee.', ''] }}
             >
                 <div className="mx-auto max-w-5xl rounded-3xl bg-white p-3 shadow-lift">
                     <div className="flex flex-col gap-2 md:flex-row md:items-center">

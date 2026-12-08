@@ -15,7 +15,7 @@ import AuthShell from '../components/AuthShell'
 // ---------------- Roles ----------------
 const roles = {
     user: {
-        title: 'Customer', tag: 'Dining & dawats', line: 'Book home chefs for your home', photo: images.foodTable,
+        title: 'Customer', tag: 'Dining & dawats', line: 'Book home chefs for your home', photo: images.cookingTogether,
         formTitle: 'Customer profile', formLine: 'For students, families and anyone missing home food.',
         accent: 'border-t-sage', pill: 'bg-sage-soft text-sage-dark', icon: 'user',
         points: [
@@ -26,7 +26,7 @@ const roles = {
         next: ['Find a chef in your city', 'Pick a date and a 2-hour slot', 'The chef accepts within 15 minutes']
     },
     chef: {
-        title: 'Chef', tag: 'Culinary artisan', line: 'Cook from your experience and earn', photo: images.rotiOnTawa,
+        title: 'Chef', tag: 'Culinary artisan', line: 'Cook from your experience and earn', photo: images.chefChopping,
         formTitle: 'Chef partner profile', formLine: 'For home cooks who cook from their own recipes.',
         accent: 'border-t-rust', pill: 'bg-rust-soft text-rust', icon: 'chef',
         points: [
@@ -37,7 +37,7 @@ const roles = {
         next: ['Enter the 6-digit code our team sends to your phone', 'Accept the chef contract and declaration', 'Our team approves you, then customers can book you']
     },
     grocery_owner: {
-        title: 'Grocery owner', tag: 'Kiryana partner', line: 'Run Chef Haazir’s store in your city', photo: images.groceryShelves,
+        title: 'Grocery owner', tag: 'Kiryana partner', line: 'Run Chef Haazir’s store in your city', photo: images.supermarket,
         formTitle: 'Grocery partner profile', formLine: 'For shopkeepers who will run our store in their city.',
         accent: 'border-t-rust-dark', pill: 'bg-rust-soft text-rust-dark', icon: 'store',
         points: [

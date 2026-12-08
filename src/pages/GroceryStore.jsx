@@ -10,6 +10,7 @@ import Icon from '../components/Icon'
 import Pagination from '../components/Pagination'
 import GreenHero, { Accent } from '../components/GreenHero'
 import SafeImage from '../components/SafeImage'
+import { images } from '../constants/images'
 
 const PAGE_SIZE = 12
 
@@ -214,7 +215,7 @@ const GroceryStore = () => {
                 stats={store ? [[allCount || '—', 'Items available'], [`Rs ${FREE_DELIVERY_FROM}`, 'Free delivery from'], ['1', 'Approved store']] : []}
                 checks={[['lock', 'Prices locked at booking'], ['truck', 'Delivered to your chef'], ['wallet', 'Cash after the meal']]}
                 photo={store ? {
-                    src: categoryImage['Vegetables'],
+                    src: images.supermarket,
                     alt: 'Fresh groceries at our store',
                     tag: 'Fresh every morning',
                     badge: ['clock', 'Packed once confirmed'],

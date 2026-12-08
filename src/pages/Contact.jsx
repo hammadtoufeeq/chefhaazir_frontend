@@ -226,7 +226,7 @@ const Assist = ({ portal = false }) => {
     return (
         <aside className="overflow-hidden rounded-xl border border-line bg-sand/70 lg:sticky lg:top-24">
             <div className="relative">
-                <SafeImage src={images.spiceBowls} alt="Bowls of spices and daals" className="h-36" />
+                <SafeImage src={images.chefChopping} alt="A chef preparing ingredients" className="h-36" />
                 <div className="absolute inset-0 bg-gradient-to-t from-ink/80 via-ink/30 to-transparent" />
                 <div className="absolute inset-x-5 bottom-4 text-white sm:inset-x-6">
                     <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-white/80">Direct assistance</p>
@@ -249,8 +249,8 @@ const Assist = ({ portal = false }) => {
 }
 
 // A dish photo for each city card (falls back by position)
-const cityPhoto = { Lahore: images.heroKarahi, Karachi: images.biryaniPlate, Islamabad: images.tikkaSkewers, Rawalpindi: images.pulao, Peshawar: images.tandoori, Multan: images.halwa }
-const spare = [images.curryBowls, images.rotiThali, images.breakfast]
+const cityPhoto = { Lahore: images.chickenKarahi, Karachi: images.biryaniPlatter, Islamabad: images.tikkaSkewers, Rawalpindi: images.curryNaan, Peshawar: images.tandoori, Multan: images.chanaChaat }
+const spare = [images.butterChicken, images.biryaniPot, images.rotiThali, images.breakfast]
 
 // One card per open city store, with its live number of chefs
 const CityStrip = () => {
@@ -319,7 +319,7 @@ const Contact = ({ portal = false }) => {
                 text="Planning a dawat, need help with a booking, or want to cook with us as a chef? Write to us and a real person from the Chef Haazir team will reply."
                 stats={[['1 day', 'Usual reply time'], ['15 min', 'Chef reply to bookings'], ['1.5 hrs', 'Free cancel before slot']]}
                 checks={[['calendar', 'Booking help'], ['users', 'Dawat & events'], ['chef', 'Chef partners'], ['store', 'Grocery stores']]}
-                photo={{ src: images.foodTable, alt: 'Plates of home cooked food on a table' }}
+                photo={{ src: images.cookingTogether, alt: 'Two people cooking together in a home kitchen' }}
                 card={
                     <>
                         <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-[#8A9189]">Quick answers</p>

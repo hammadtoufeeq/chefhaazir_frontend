@@ -33,15 +33,31 @@ export const images = {
     vegMarket: unsplash('photo-1488459716781-31db52582fe9', 1200),    // fresh vegetable market
     choppingVeg: unsplash('photo-1507048331197-7d4ac70811cf', 1200),  // hands chopping fresh vegetables
     panCooking: unsplash('photo-1528712306091-ed0763094c98', 1000),   // stirring a pan on the stove
-    foodTable: unsplash('photo-1504674900247-0877df9cc836', 1200)     // plates of food on a table
+    foodTable: unsplash('photo-1682862279256-b2a9e4f3d22c', 1200),    // a table full of desi dishes
+    // People cooking
+    chefChopping: unsplash('photo-1622021142947-da7dedc7c39a', 1200), // a chef preparing ingredients in a kitchen
+    cookingTogether: unsplash('photo-1556910103-1c02745aae4d', 1200), // two people cooking together at home
+    chefFlame: unsplash('photo-1600565193348-f74bd3c7ccdf', 1200),    // a chef cooking over a high flame
+    chefAtStove: unsplash('photo-1566554273541-37a9ca77b91f', 1000),  // a chef cooking at the stove
+    // More desi dishes
+    biryaniPlatter: unsplash('photo-1633945274405-b6c8069047b0', 1200), // biryani platter with raita and salad
+    biryaniPot: unsplash('photo-1563379091339-03b21ab4a4f8', 900),    // biryani in a brass bowl
+    curryNaan: unsplash('photo-1565557623262-b51c2513a641', 900),     // salan with naan
+    butterChicken: unsplash('photo-1603894584373-5ac82b2ae398', 900), // creamy chicken handi
+    chickenKarahi: unsplash('photo-1604908176997-125f25cc6f3d', 900), // chicken karahi with tomatoes and peppers
+    chanaChaat: unsplash('photo-1610192244261-3f33de3f55e4', 900),    // chana chaat
+    // Grocery
+    groceryAisle: unsplash('photo-1604719312566-8912e9227c6a', 1200), // packed grocery aisle
+    supermarket: unsplash('photo-1534723452862-4c874018d66d', 1200),  // long store aisles
+    vegStall: unsplash('photo-1550989460-0adf9ea622e2', 1200)         // fresh vegetable stall
 }
 
 // A chef's own uploaded photo; until they add one, a dish from their main cuisine
 const cuisinePhoto = {
     'Desi': images.rotiThali,
     'BBQ': images.tikkaSkewers,
-    'Karahi': images.heroKarahi,
-    'Biryani & Rice': images.biryaniPlate,
+    'Karahi': images.chickenKarahi,
+    'Biryani & Rice': images.biryaniPlatter,
     'Chinese': images.noodles,
     'Continental': images.pasta,
     'Fast Food': images.burger,

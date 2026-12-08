@@ -82,7 +82,7 @@ const Login = () => {
 
                     {/* Photo side */}
                     <div className="relative min-h-[320px] md:min-h-[640px]">
-                        <SafeImage src={images.rotiOnTawa} alt="Fresh roti being made on a tawa" eager className="!absolute inset-0 h-full" />
+                        <SafeImage src={images.chefFlame} alt="A chef cooking over a high flame" eager className="!absolute inset-0 h-full" />
                         <div className="absolute inset-0 bg-gradient-to-t from-[#0f2a20] via-[#0f2a20]/55 to-[#0f2a20]/10" />
                         <span className="absolute left-6 top-6 rounded-full bg-white/90 px-4 py-1.5 text-[10px] font-bold uppercase tracking-[0.14em] text-ink shadow-sm sm:left-8 sm:top-8">
                             Chef Haazir · Authentic ghar ka khana

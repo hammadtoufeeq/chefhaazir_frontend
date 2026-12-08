@@ -94,7 +94,7 @@ const DiscoverScreen = () => {
             </div>
             <div className="mt-3 grid grid-cols-2 gap-3">
                 {[
-                    { name: 'Chicken Karahi', cuisine: 'Karahi', img: images.heroKarahi },
+                    { name: 'Chicken Karahi', cuisine: 'Karahi', img: images.chickenKarahi },
                     { name: 'Chicken Biryani', cuisine: 'Biryani & Rice', img: images.biryaniBowl }
                 ].map((d) => (
                     <Link key={d.name} to={`/chefs?city=${encodeURIComponent(city)}&cuisine=${encodeURIComponent(d.cuisine)}`} className="group block">
@@ -544,7 +544,7 @@ const Groceries = () => (
             </div>
 
             <div className="overflow-hidden rounded-2xl border border-[#E9E3D3] bg-white p-3 shadow-card w-full mt-4 lg:mt-0">
-                <SafeImage src={images.spiceBowls} alt="Pantry and fresh kiryana spices" className="h-52 sm:h-72 object-cover rounded-xl" />
+                <SafeImage src={images.groceryAisle} alt="A packed grocery aisle" className="h-52 sm:h-72 object-cover rounded-xl" />
                 <div className="mt-3 flex items-center justify-between gap-3 px-1 sm:px-2 pb-1">
                     <div className="text-left">
                         <p className="text-[13px] sm:text-[13.5px] font-bold text-[#17392C]">Recipe portion baskets</p>

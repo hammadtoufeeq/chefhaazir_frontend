@@ -40,7 +40,7 @@ const Hero = ({ stats }) => (
         text={<>In busy hostels, long office shifts and newly rented flats across Pakistan, students and working bachelors miss the comfort of <strong className="font-semibold text-white">ammi ke haath ka khana</strong>. Not restaurant oil, not another delivery bag. Just honest, warm food cooked in your own kitchen by a verified home chef.</>}
         stats={[[stats.chefs || '—', 'Verified home chefs'], [stats.stores || '—', 'City grocery stores'], [cities.length, 'Cities served']]}
         checks={[['phone', 'Phone verified'], ['shield', 'Contract signed & admin approved'], ['wallet', 'Cash after the meal']]}
-        photo={{ src: images.rotiThali, alt: 'Roti, daal and salan on a steel plate', tag: 'Lunch slot · 12 – 2 PM', badge: ['pot', 'Daal, roti & salan'], time: '2-hr slot', caption: ['A warm meal that feels like home.', 'Your kitchen'] }}
+        photo={{ src: images.chefChopping, alt: 'A chef preparing fresh ingredients in a kitchen', tag: 'Lunch slot · 12 – 2 PM', badge: ['chef', 'Cooked fresh, start to finish'], time: '2-hr slot', caption: ['A warm meal that feels like home.', 'Your kitchen'] }}
     />
 )
 
@@ -84,7 +84,7 @@ const FourPillars = ({ stats }) => (
             <div className="mt-10 grid gap-6 md:grid-cols-2">
                 <PillarCard>
                     <div className="relative">
-                        <SafeImage src={images.rotiOnTawa} alt="A home chef making fresh roti on a tawa" className="h-60 rounded-xl" />
+                        <SafeImage src={images.chefAtStove} alt="A chef cooking at the stove" className="h-60 rounded-xl" />
                         <span className="absolute left-3 top-3 flex items-center gap-1.5 rounded-md bg-[#17392C] px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-white"><Icon name="shield" size={12} /> Phone & admin verified</span>
                     </div>
                     <div className="flex flex-1 flex-col px-3 pb-3 pt-5">
@@ -101,7 +101,7 @@ const FourPillars = ({ stats }) => (
 
                 <PillarCard delay={0.06}>
                     <div className="relative">
-                        <SafeImage src={images.spices} alt="Whole spices on a board" className="h-60 rounded-xl" />
+                        <SafeImage src={images.biryaniPlatter} alt="A platter of biryani with raita and salad" className="h-60 rounded-xl" />
                         <span className="absolute right-3 top-3 flex items-center gap-1.5 rounded-md bg-white/95 px-2.5 py-1 text-[11px] font-bold text-[#17392C]"><Icon name="tag" size={13} className="text-[#A3410F]" /> Zero hidden fees</span>
                     </div>
                     <div className="flex flex-1 flex-col px-3 pb-3 pt-5">
@@ -117,7 +117,7 @@ const FourPillars = ({ stats }) => (
 
                 <PillarCard delay={0.1}>
                     <div className="relative">
-                        <SafeImage src={images.foodTable} alt="Plates of home-cooked food on a table" className="h-60 rounded-xl" />
+                        <SafeImage src={images.cookingTogether} alt="Two people cooking together in a home kitchen" className="h-60 rounded-xl" />
                         <span className="absolute left-3 top-3 flex items-center gap-1.5 rounded-md bg-[#17392C] px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-white"><span className="h-1.5 w-1.5 rounded-full bg-[#C2E35A]" /> Support desk active</span>
                     </div>
                     <div className="flex flex-1 flex-col px-3 pb-3 pt-5">
@@ -189,7 +189,7 @@ const Groceries = () => (
     <section className={`${CREAM} py-20`}>
         <div className="mx-auto grid max-w-7xl items-center gap-10 px-4 md:px-8 lg:grid-cols-2 lg:gap-14">
             <div className="relative overflow-hidden rounded-2xl shadow-lift">
-                <SafeImage src={images.vegMarket} alt="Fresh vegetables at a market" className="h-80 lg:h-[420px]" />
+                <SafeImage src={images.rotiOnTawa} alt="Hands making fresh roti on a tawa" className="h-80 lg:h-[420px]" />
                 <span className="absolute bottom-4 left-4 flex items-center gap-1.5 rounded-md bg-[#17392C] px-3 py-1.5 text-[11px] font-semibold text-white"><Icon name="truck" size={13} className="text-[#C2E35A]" /> Delivered to your chef before the slot</span>
             </div>
             <div>
@@ -222,7 +222,7 @@ const ChefContract = () => (
     <section id="chef-contract" className={`scroll-mt-20 ${SAND} py-20`}>
         <div className="mx-auto grid max-w-7xl items-center gap-10 px-4 md:px-8 lg:grid-cols-[1fr_1.1fr] lg:gap-14">
             <figure className="rounded-2xl bg-white p-3 shadow-lift">
-                <SafeImage src={images.panCooking} alt="A home chef stirring a pan on the stove" className="aspect-[5/4] rounded-xl" />
+                <SafeImage src={images.chefFlame} alt="A chef cooking over a high flame" className="aspect-[5/4] rounded-xl" />
                 <figcaption className="flex items-center justify-between gap-3 px-2 pb-1 pt-3">
                     <span><span className="block font-serif text-[18px]">The Chef Haazir contract</span><span className="text-[12px] text-[#8A8275]">Signed by every chef before their first booking</span></span>
                     <span className="rounded-md bg-[#17392C] px-2.5 py-1 text-[11px] font-bold text-white">10% commission</span>
