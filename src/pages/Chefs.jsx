@@ -10,6 +10,7 @@ import { todayInPakistan, addDays, dateParts, SLOTS } from '../lib/time'
 import Icon from '../components/Icon'
 import SafeImage from '../components/SafeImage'
 import Pagination from '../components/Pagination'
+import { RatingBadge } from '../components/Stars'
 import GreenHero, { Accent } from '../components/GreenHero'
 
 // ---------------------------------------------------------------------------
@@ -68,6 +69,9 @@ const ChefCard = ({ chef, date, slot, today }) => {
                 <div className="flex items-start justify-between gap-2">
                     <h3 style={heading} className="text-[19px] text-[#17392C]">{chef.name}</h3>
                     <span className="flex shrink-0 items-center gap-1 rounded-full bg-[#D3F0DE] px-2 py-0.5 text-[10px] font-bold text-[#17392C]"><Icon name="shield" size={11} /> Verified</span>
+                </div>
+                <div className="mt-1.5">
+                    <RatingBadge average={chef.ratingAverage || 0} count={chef.ratingCount || 0} newLabel="New chef" />
                 </div>
                 {date && slot && (
                     <p className="mt-2 flex w-fit items-center gap-1.5 rounded-full bg-[#F5F0E4] px-2.5 py-1 text-[11px] font-semibold text-[#17392C]">
@@ -362,6 +366,7 @@ const Chefs = () => {
                                         <option value="newest">Newest chefs</option>
                                         <option value="price_asc">Price: low to high</option>
                                         <option value="price_desc">Price: high to low</option>
+                                        <option value="rating">Highest rated</option>
                                     </select>
                                     <Icon name="chevronDown" size={14} className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[#8A9189]" />
                                 </span>

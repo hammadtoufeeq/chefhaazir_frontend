@@ -7,6 +7,8 @@ import { images } from '../constants/images'
 import Icon from '../components/Icon'
 import Pagination from '../components/Pagination'
 import ConfirmDialog from '../components/ConfirmDialog'
+import ReviewDialog from '../components/ReviewDialog'
+import { Stars } from '../components/Stars'
 
 const PAGE_SIZE = 10
 const CLOSED_STATUSES = ['cancelled', 'rejected', 'expired', 'disputed']
@@ -66,7 +68,7 @@ const Stat = ({ label, value, tone }) => (
     </div>
 )
 
-const BookingCard = ({ booking, onCancel, onDetails, cancelling }) => {
+const BookingCard = ({ booking, onCancel, onDetails, onReview, cancelling }) => {
     const info = statusInfo[booking.status] || statusInfo.pending
     const name = booking.chef?.name || 'Chef'
     const meals = [booking.note, ...(booking.groceryItems || []).map((item) => `${item.name} × ${item.quantity}`)].filter(Boolean)
@@ -112,6 +114,23 @@ const BookingCard = ({ booking, onCancel, onDetails, cancelling }) => {
                 </div>
             </div>
             {booking.cancelReason && <p className="border-t border-line bg-stone-50 px-5 py-2.5 text-[11px] text-muted">Update: {booking.cancelReason}</p>}
+            {booking.status === 'completed' && (booking.review || booking.reviewOpen) && (
+                <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line bg-[#FFFBF2] px-5 py-3">
+                    {booking.review ? (
+                        <p className="flex flex-wrap items-center gap-2 text-[12px] text-ink/80">
+                            <span className="font-semibold">You rated {name}</span> <Stars value={booking.review.rating} size={13} />
+                            {booking.review.comment && <span className="line-clamp-1 italic text-muted">“{booking.review.comment}”</span>}
+                        </p>
+                    ) : (
+                        <>
+                            <p className="text-[12px] text-ink/80"><span className="font-semibold">How was the food?</span> <span className="text-muted">Rate {name} to help other customers{booking.reviewDeadline ? ` · open until ${dateLabel(new Date(booking.reviewDeadline).toISOString().slice(0, 10))}` : ''}.</span></p>
+                            <button type="button" onClick={() => onReview(booking)} className="flex items-center gap-1.5 rounded-lg bg-[#E0A32E] px-3.5 py-2 text-[12px] font-bold text-white transition hover:bg-[#C98E1F]">
+                                <Icon name="star" size={14} fill="currentColor" /> Rate your chef
+                            </button>
+                        </>
+                    )}
+                </div>
+            )}
         </article>
     )
 }
@@ -163,6 +182,7 @@ const MyBookings = () => {
     const [cancelTarget, setCancelTarget] = useState(null)
     const [expiredCancelTarget, setExpiredCancelTarget] = useState(null)
     const [notice, setNotice] = useState(location.state?.bookingNotice || '')
+    const [reviewTarget, setReviewTarget] = useState(null)
 
     const { data, isLoading, isError, error, refetch } = useQuery({
         queryKey: ['my-bookings', filter, page],
@@ -261,12 +281,13 @@ const MyBookings = () => {
                 {notice && <div role="status" className="mt-5 flex items-center justify-between gap-3 rounded-lg border border-sage/20 bg-sage-soft px-4 py-3 text-[13px] text-sage-dark"><span>{notice}</span><button type="button" onClick={() => setNotice('')} aria-label="Dismiss message"><Icon name="close" size={15} /></button></div>}
                 {isLoading ? <div className="mt-8 space-y-4">{[0, 1, 2].map((key) => <div key={key} className="h-32 animate-pulse rounded-xl bg-stone-100" />)}</div>
                     : isError ? <div className="mt-8 rounded-xl border border-line bg-white px-5 py-12 text-center"><p className="font-semibold">We couldn’t load your bookings.</p><p className="mt-2 text-sm text-muted">{errorMessage(error)}</p><button type="button" onClick={() => refetch()} className="mt-5 rounded-lg bg-sage px-5 py-2.5 text-sm font-semibold text-white">Try again</button></div>
-                        : visibleBookings.length ? <div className="mt-7 space-y-4">{visibleBookings.map((booking) => <BookingCard key={booking._id} booking={booking} onCancel={cancelBooking} onDetails={setDetailId} cancelling={cancelMutation.isPending && cancelMutation.variables?.id === booking._id} />)}</div>
+                        : visibleBookings.length ? <div className="mt-7 space-y-4">{visibleBookings.map((booking) => <BookingCard key={booking._id} booking={booking} onCancel={cancelBooking} onDetails={setDetailId} onReview={setReviewTarget} cancelling={cancelMutation.isPending && cancelMutation.variables?.id === booking._id} />)}</div>
                             : <div className="mt-8 rounded-xl border border-line bg-white px-5 py-14 text-center"><span className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-stone-100 text-muted"><Icon name="calendar" size={22} /></span><h2 className="mt-4 font-serif text-2xl">{search ? 'No matching bookings' : filter === 'all' ? 'No bookings yet' : 'Nothing in this category'}</h2><p className="mx-auto mt-2 max-w-md text-sm text-muted">{search ? 'Try another chef name, dish, or area.' : 'When you book a home chef, you’ll find the appointment and its updates here.'}</p>{filter === 'all' && !search && <Link to="/chefs" className="mt-5 inline-flex rounded-lg bg-sage px-5 py-2.5 text-sm font-semibold text-white hover:bg-sage-dark">Find a chef</Link>}</div>}
 
                 {!isLoading && !isError && visibleBookings.length > 0 && <div className="mt-8 flex flex-col items-center justify-between gap-4 text-[11px] text-muted sm:flex-row"><p>Showing {data?.pagination?.total ? (page - 1) * PAGE_SIZE + 1 : 0}–{Math.min(page * PAGE_SIZE, data?.pagination?.total || 0)} of {data?.pagination?.total || 0} bookings</p><Pagination page={page} totalPages={totalPages} onPage={setPage} className="justify-center sm:mt-0" /></div>}
             </main>
             {detailId && <BookingDetails id={detailId} onClose={() => setDetailId(null)} />}
+            {reviewTarget && <ReviewDialog booking={reviewTarget} about={reviewTarget.chef?.name || 'your chef'} audience="chef" refreshKeys={[['my-bookings'], ['chef']]} onClose={() => setReviewTarget(null)} />}
             <ConfirmDialog
                 open={!!cancelTarget || !!expiredCancelTarget}
                 title={expiredCancelTarget ? 'Cancellation window expired' : 'Cancel this booking?'}

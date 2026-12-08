@@ -11,6 +11,8 @@ import { todayInPakistan, addDays, dateParts, slotLabel, SLOTS } from '../lib/ti
 import SafeImage from '../components/SafeImage'
 import Icon from '../components/Icon'
 import ConfirmDialog from '../components/ConfirmDialog'
+import ReviewDialog from '../components/ReviewDialog'
+import { Stars, RatingBadge } from '../components/Stars'
 import ChefNotificationsBell from '../components/ChefNotificationsBell'
 import AccountMenu from '../components/AccountMenu'
 import Contact from './Contact'
@@ -20,6 +22,7 @@ const NAV = [
     { to: '/chef/timings', label: 'Kitchen Timings', icon: 'calendar' },
     { to: '/chef/bookings', label: 'Bookings', icon: 'calendar' },
     { to: '/chef/earnings', label: 'Earnings', icon: 'wallet' },
+    { to: '/chef/reviews', label: 'Reviews', icon: 'star' },
     { to: '/chef/profile', label: 'Profile', icon: 'user' }
 ]
 const TOP_NAV = [
@@ -395,7 +398,7 @@ const GroceryTracker = ({ booking }) => {
     )
 }
 
-const BookingCard = ({ booking, onAction, busy, targetBookingId }) => {
+const BookingCard = ({ booking, onAction, onReview, busy, targetBookingId }) => {
     const [showGroceryModal, setShowGroceryModal] = useState(false)
     const isPending = booking.status === 'pending'
     const canComplete = booking.status === 'confirmed' && booking.slotEnd && new Date(booking.slotEnd).getTime() <= Date.now()
@@ -411,6 +414,7 @@ const BookingCard = ({ booking, onAction, busy, targetBookingId }) => {
                     <div className="min-w-0 flex-1">
                         <div className="flex flex-wrap items-center gap-2">
                             <h3 className="font-serif text-[20px] font-semibold">{booking.customer?.name || 'Customer'}</h3>
+                            <RatingBadge average={booking.customer?.ratingAverage || 0} count={booking.customer?.ratingCount || 0} newLabel="New customer" />
                             <StatusPill status={booking.status} />
                             {hasGroceries && (
                                 <button
@@ -461,6 +465,18 @@ const BookingCard = ({ booking, onAction, busy, targetBookingId }) => {
                         </div>
                     </div>
                 </div>
+                {booking.status === 'completed' && (booking.review || booking.reviewOpen) && (
+                    <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-[#F2DFB4] bg-[#FFFBF2] px-3 py-2.5">
+                        {booking.review ? (
+                            <p className="flex flex-wrap items-center gap-2 text-[12px] text-ink/80"><span className="font-semibold">You rated this customer</span> <Stars value={booking.review.rating} size={13} /></p>
+                        ) : (
+                            <>
+                                <p className="text-[12px] text-ink/80"><span className="font-semibold">How was this customer?</span> <span className="text-muted">Your rating helps other chefs. Customers never see it.</span></p>
+                                <button type="button" onClick={() => onReview?.(booking)} className="flex items-center gap-1.5 rounded-lg bg-[#E0A32E] px-3 py-2 text-[11px] font-bold text-white hover:bg-[#C98E1F]"><Icon name="star" size={13} fill="currentColor" /> Rate customer</button>
+                            </>
+                        )}
+                    </div>
+                )}
             </article>
             {showGroceryModal && <GroceryStatusModal booking={booking} onClose={() => setShowGroceryModal(false)} />}
         </>
@@ -476,6 +492,7 @@ const BookingWorkspace = ({ mode, pendingCount }) => {
     const openGrocery = searchParams.get('openGrocery') === 'true'
 
     const [selectedGroceryBooking, setSelectedGroceryBooking] = useState(null)
+    const [reviewTarget, setReviewTarget] = useState(null)
     const [status, setStatus] = useState(urlStatus || (mode === 'requests' ? 'pending' : 'confirmed'))
     const [notice, setNotice] = useState('')
     const [confirmAction, setConfirmAction] = useState(null)
@@ -591,10 +608,11 @@ const BookingWorkspace = ({ mode, pendingCount }) => {
                 {notice && <div role="status" className="mt-4 flex items-center justify-between gap-3 rounded-lg border border-sage/20 bg-sage-soft px-4 py-3 text-[12px] text-sage-dark"><span>{notice}</span><button type="button" onClick={() => setNotice('')} aria-label="Dismiss"><Icon name="close" size={15} /></button></div>}
                 {listQuery.isLoading ? <div className="mt-5 space-y-3">{[0, 1, 2].map((item) => <div key={item} className="h-32 animate-pulse rounded-xl bg-stone-100" />)}</div>
                     : listQuery.isError ? <Panel className="mt-5 px-5 py-10 text-center"><p className="font-semibold">Bookings couldn’t be loaded</p><p className="mt-2 text-sm text-muted">{errorMessage(listQuery.error)}</p><button type="button" onClick={() => listQuery.refetch()} className="mt-4 rounded-lg bg-sage-dark px-4 py-2 text-[11px] font-bold text-white">Try again</button></Panel>
-                        : bookings.length ? <div className="mt-5 space-y-3">{bookings.map((booking) => <BookingCard key={booking._id} booking={booking} onAction={onAction} busy={actionMutation.isPending} targetBookingId={targetBookingId} />)}</div>
+                        : bookings.length ? <div className="mt-5 space-y-3">{bookings.map((booking) => <BookingCard key={booking._id} booking={booking} onAction={onAction} onReview={setReviewTarget} busy={actionMutation.isPending} targetBookingId={targetBookingId} />)}</div>
                             : <Panel className="mt-5 px-5 py-14 text-center"><span className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-stone-100 text-muted"><Icon name={status === 'pending' ? 'bell' : 'calendar'} size={21} /></span><h2 className="mt-4 font-serif text-2xl">No {status.replaceAll('_', ' ')} bookings</h2><p className="mt-2 text-[12px] text-muted">New customer requests will appear here.</p></Panel>}
             </div>
             {selectedGroceryBooking && <GroceryStatusModal booking={selectedGroceryBooking} onClose={closeGroceryModal} />}
+            {reviewTarget && <ReviewDialog booking={reviewTarget} about={reviewTarget.customer?.name || 'this customer'} audience="customer" refreshKeys={[['chef-bookings'], ['chef-reviews']]} onClose={() => setReviewTarget(null)} />}
             <ConfirmDialog
                 open={!!confirmAction}
                 title={confirmCopy?.[0]}
@@ -606,6 +624,55 @@ const BookingWorkspace = ({ mode, pendingCount }) => {
                 onConfirm={() => confirmAction && actionMutation.mutate(confirmAction, { onSettled: () => setConfirmAction(null) })}
             />
         </>
+    )
+}
+
+// What customers said about this chef (from GET /reviews/mine)
+const ChefReviews = () => {
+    const reviews = useQuery({ queryKey: ['chef-reviews'], queryFn: async () => (await api.get('/reviews/mine')).data })
+    const summary = reviews.data?.summary || { ratingAverage: 0, ratingCount: 0 }
+    const received = reviews.data?.received || []
+    const stars = [5, 4, 3, 2, 1].map((n) => [n, received.filter((r) => r.rating === n).length])
+
+    return (
+        <div className="space-y-6">
+            <SectionHeading eyebrow="Customer feedback" title="Your reviews" text="Customers can rate you for 14 days after a booking is completed. Your average rating shows on Find Chefs and your public profile." />
+            {reviews.isLoading ? <div className="h-40 animate-pulse rounded-xl bg-stone-100" />
+                : reviews.isError ? <Panel className="p-6 text-[12px] text-rust">{errorMessage(reviews.error)}</Panel>
+                    : (
+                        <>
+                            <div className="grid gap-4 md:grid-cols-[280px_1fr]">
+                                <Panel className="p-6 text-center">
+                                    <p className="font-serif text-[48px] font-semibold leading-none">{summary.ratingCount ? summary.ratingAverage.toFixed(1) : '–'}</p>
+                                    <Stars value={summary.ratingAverage} size={18} className="mt-3 justify-center" />
+                                    <p className="mt-2 text-[12px] text-muted">{summary.ratingCount ? `${summary.ratingCount} ${summary.ratingCount === 1 ? 'review' : 'reviews'}` : 'No reviews yet'}</p>
+                                </Panel>
+                                <Panel className="space-y-2 p-6">
+                                    {stars.map(([n, count]) => (
+                                        <div key={n} className="flex items-center gap-3 text-[12px]">
+                                            <span className="w-10 font-semibold">{n} ★</span>
+                                            <span className="h-2 flex-1 overflow-hidden rounded-full bg-stone-100"><span className="block h-full rounded-full bg-[#E0A32E]" style={{ width: `${received.length ? (count / received.length) * 100 : 0}%` }} /></span>
+                                            <span className="w-6 text-right text-muted">{count}</span>
+                                        </div>
+                                    ))}
+                                </Panel>
+                            </div>
+                            {received.length ? (
+                                <div className="space-y-3">
+                                    {received.map((r) => (
+                                        <Panel key={r.id} className="p-5">
+                                            <div className="flex flex-wrap items-center justify-between gap-2">
+                                                <p className="flex items-center gap-2 text-[13px] font-bold">{r.reviewer} <Stars value={r.rating} size={13} /></p>
+                                                <p className="text-[11px] text-muted">{r.booking?.date ? `${dateLabel(r.booking.date)} · ${slotLabel(r.booking.slot)}` : new Date(r.createdAt).toLocaleDateString('en-PK')}</p>
+                                            </div>
+                                            {r.comment ? <p className="mt-2 text-[13px] leading-relaxed text-ink/80">“{r.comment}”</p> : <p className="mt-2 text-[12px] italic text-muted">No comment</p>}
+                                        </Panel>
+                                    ))}
+                                </div>
+                            ) : <Panel className="px-6 py-12 text-center"><span className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-[#FFF4DC] text-[#E0A32E]"><Icon name="star" size={22} /></span><p className="mt-4 font-serif text-[22px]">No reviews yet</p><p className="mt-1 text-[12px] text-muted">After you mark a booking completed, the customer can rate you.</p></Panel>}
+                        </>
+                    )}
+        </div>
     )
 }
 
@@ -874,7 +941,7 @@ const ChefDashboard = () => {
     if (!user) return <Navigate to="/login?next=%2Fchef" replace />
     if (user.role !== 'chef') return <Navigate to={user.role === 'user' ? '/my-bookings' : '/'} replace />
 
-    const page = current === 'bookings' ? <BookingWorkspace mode="bookings" pendingCount={pendingQuery.data || 0} /> : current === 'earnings' ? <Earnings /> : current === 'profile' ? profile && <ProfileEditor profile={profile} queryClient={queryClient} /> : current === 'timings' ? profile && <KitchenTimings profile={profile} /> : current === 'contact' ? <Contact portal /> : profile && <Overview profile={profile} queryClient={queryClient} pendingCount={pendingQuery.data || 0} navigate={navigate} />
+    const page = current === 'bookings' ? <BookingWorkspace mode="bookings" pendingCount={pendingQuery.data || 0} /> : current === 'earnings' ? <Earnings /> : current === 'reviews' ? <ChefReviews /> : current === 'profile' ? profile && <ProfileEditor profile={profile} queryClient={queryClient} /> : current === 'timings' ? profile && <KitchenTimings profile={profile} /> : current === 'contact' ? <Contact portal /> : profile && <Overview profile={profile} queryClient={queryClient} pendingCount={pendingQuery.data || 0} navigate={navigate} />
 
     return (
         <div className="min-h-screen bg-[#fbfaf8] text-ink">

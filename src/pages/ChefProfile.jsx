@@ -11,6 +11,7 @@ import { hasPendingSlotRequest } from '../lib/bookings'
 import SafeImage from '../components/SafeImage'
 import Icon from '../components/Icon'
 import Reveal from '../components/Reveal'
+import { Stars, RatingBadge } from '../components/Stars'
 
 const DAYS_AHEAD = 7   // backend: book at most 7 days ahead
 
@@ -41,6 +42,73 @@ const shortSlot = (slot) => {
     const h = (n) => n % 12 || 12
     const ap = (n) => (n >= 12 ? 'PM' : 'AM')
     return ap(a) === ap(b) ? `${h(a)} – ${h(b)} ${ap(b)}` : `${h(a)} ${ap(a)} – ${h(b)} ${ap(b)}`
+}
+
+// ---------------- Reviews ----------------
+const ChefReviews = ({ chefId, name }) => {
+    const [page, setPage] = useState(1)
+    const { data, isLoading, isError } = useQuery({
+        queryKey: ['chef', chefId, 'reviews', page],
+        queryFn: async () => (await api.get(`/reviews/chef/${chefId}`, { params: { page, limit: 5 } })).data,
+        placeholderData: (previous) => previous
+    })
+    const summary = data?.summary
+    const reviews = data?.reviews || []
+    const totalPages = data?.pagination?.totalPages || 0
+
+    return (
+        <section id="reviews" className="scroll-mt-24 rounded-xl border border-line bg-white p-6 shadow-card sm:p-7">
+            <div className="flex flex-wrap items-end justify-between gap-2">
+                <div>
+                    <h2 className="font-serif text-[26px] tracking-tight">What customers say</h2>
+                    <p className="text-[13px] text-muted">Only customers who completed a booking with {name} can leave a review.</p>
+                </div>
+            </div>
+            {isLoading ? <div className="mt-5 h-32 animate-pulse rounded-lg bg-sand" /> : isError ? <p className="mt-5 text-[13px] text-muted">Reviews couldn’t be loaded right now.</p> : !summary?.ratingCount ? (
+                <div className="mt-5 rounded-lg bg-sand/70 px-5 py-8 text-center">
+                    <p className="font-serif text-[20px]">No reviews yet</p>
+                    <p className="mt-1 text-[13px] text-muted">{name} is new on Chef Haazir. Be the first to book and review.</p>
+                </div>
+            ) : (
+                <>
+                    <div className="mt-5 grid gap-5 rounded-lg bg-sand/70 p-5 sm:grid-cols-[160px_1fr] sm:items-center">
+                        <div className="text-center">
+                            <p className="font-serif text-[44px] font-semibold leading-none">{summary.ratingAverage.toFixed(1)}</p>
+                            <Stars value={summary.ratingAverage} size={16} className="mt-2 justify-center" />
+                            <p className="mt-1.5 text-[12px] text-muted">{summary.ratingCount} {summary.ratingCount === 1 ? 'review' : 'reviews'}</p>
+                        </div>
+                        <div className="space-y-1.5">
+                            {[5, 4, 3, 2, 1].map((n) => (
+                                <div key={n} className="flex items-center gap-3 text-[12px]">
+                                    <span className="w-8 font-semibold">{n} ★</span>
+                                    <span className="h-2 flex-1 overflow-hidden rounded-full bg-white"><span className="block h-full rounded-full bg-[#E0A32E]" style={{ width: `${(summary.stars[n] / summary.ratingCount) * 100}%` }} /></span>
+                                    <span className="w-6 text-right text-muted">{summary.stars[n]}</span>
+                                </div>
+                            ))}
+                        </div>
+                    </div>
+                    <ul className="mt-5 divide-y divide-line">
+                        {reviews.map((r) => (
+                            <li key={r.id} className="py-4">
+                                <div className="flex flex-wrap items-center justify-between gap-2">
+                                    <p className="flex items-center gap-2 text-[13px] font-bold"><span className="flex h-7 w-7 items-center justify-center rounded-full bg-sage-soft text-[11px] text-sage-dark">{r.reviewer[0]}</span>{r.reviewer} <Stars value={r.rating} size={13} /></p>
+                                    <p className="text-[11px] text-muted">{new Date(r.createdAt).toLocaleDateString('en-PK', { day: 'numeric', month: 'short', year: 'numeric' })}</p>
+                                </div>
+                                {r.comment && <p className="mt-2 pl-9 text-[13.5px] leading-relaxed text-ink/80">“{r.comment}”</p>}
+                            </li>
+                        ))}
+                    </ul>
+                    {totalPages > 1 && (
+                        <div className="mt-3 flex items-center justify-between text-[12px]">
+                            <button type="button" disabled={page <= 1} onClick={() => setPage(page - 1)} className="rounded-lg border border-line px-3 py-1.5 font-semibold disabled:opacity-40">Newer</button>
+                            <span className="text-muted">Page {page} of {totalPages}</span>
+                            <button type="button" disabled={page >= totalPages} onClick={() => setPage(page + 1)} className="rounded-lg border border-line px-3 py-1.5 font-semibold disabled:opacity-40">Older</button>
+                        </div>
+                    )}
+                </>
+            )}
+        </section>
+    )
 }
 
 // ---------------- Booking card ----------------
@@ -276,6 +344,9 @@ const ChefProfile = () => {
                             <div>
                                 <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-rust">Home chef · Private home cooking</p>
                                 <h1 className="mt-2 font-serif text-[36px] leading-tight tracking-tight">{chef.name}</h1>
+                                <a href="#reviews" className="mt-2 inline-flex items-center gap-2 text-[13px] hover:underline">
+                                    {chef.ratingCount ? <><Stars value={chef.ratingAverage} size={15} /><strong>{chef.ratingAverage.toFixed(1)}</strong><span className="text-muted">({chef.ratingCount} {chef.ratingCount === 1 ? 'review' : 'reviews'})</span></> : <RatingBadge count={0} newLabel="New chef · no reviews yet" />}
+                                </a>
                             </div>
                             <div className="flex flex-wrap gap-2 sm:max-w-[55%] sm:justify-end">
                                 <span className="flex items-center gap-1.5 rounded-full bg-sage-dark px-3 py-1.5 text-[12px] font-semibold text-white"><Icon name="shield" size={13} /> Verified chef</span>
@@ -338,6 +409,8 @@ const ChefProfile = () => {
                             ))}
                         </div>
                     </section>
+
+                    <ChefReviews chefId={chef.id} name={name} />
 
                     {/* How a visit works */}
                     <section className="rounded-xl border border-line bg-white p-6 shadow-card sm:p-7">

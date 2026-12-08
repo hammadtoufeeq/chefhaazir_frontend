@@ -10,6 +10,7 @@ import { useAuth } from '../context/AuthContext'
 import SafeImage from '../components/SafeImage'
 import Icon from '../components/Icon'
 import Reveal from '../components/Reveal'
+import { RatingBadge } from '../components/Stars'
 
 // ---------------------------------------------------------------------------
 // Home page. Colors used here: forest green #17392C, lime #C2E35A, peach #F8D9B6,
@@ -427,6 +428,7 @@ const MasterChefCard = ({ chef }) => (
                 <h3 style={heading} className="text-[18px] sm:text-[20px] text-[#17392C]">{chef.name}</h3>
                 <span className="flex shrink-0 items-center gap-1 rounded-full bg-[#D3F0DE] px-1.5 py-0.5 sm:px-2 text-[9px] sm:text-[10px] font-bold text-[#17392C]"><Icon name="shield" size={10} /> Verified</span>
             </div>
+            <div className="mt-1.5"><RatingBadge average={chef.ratingAverage || 0} count={chef.ratingCount || 0} newLabel="New chef" /></div>
             {chef.bio && <p className="mt-2 line-clamp-2 text-[12px] sm:text-[13px] leading-relaxed text-[#5E6B63]">{chef.bio}</p>}
             <div className="mt-3 flex flex-wrap gap-1.5">
                 {chef.cuisines.slice(0, 3).map((c) => <span key={c} className="rounded-full bg-[#F5F0E4] px-2 py-0.5 sm:px-2.5 sm:py-1 text-[10px] sm:text-[11px] font-medium text-[#4E5F55]">{c}</span>)}
