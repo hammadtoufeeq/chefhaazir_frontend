@@ -48,3 +48,16 @@ export const AuthProvider = ({ children }) => {
 }
 
 export const useAuth = () => useContext(AuthContext)
+
+// Call right after a successful POST /auth/login with the user it returned.
+// The "who is logged in" check that ran when the page opened may still be in flight
+// (slow on a cold server). It started before the login cookie existed, so it would
+// answer "guest". Cancel it, store the logged-in user now, then refresh in the background.
+export const useSignIn = () => {
+    const queryClient = useQueryClient()
+    return async (user) => {
+        await queryClient.cancelQueries({ queryKey: ['me'] })
+        queryClient.setQueryData(['me'], user)
+        queryClient.invalidateQueries({ queryKey: ['me'] })
+    }
+}

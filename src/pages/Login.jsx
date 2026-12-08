@@ -1,11 +1,10 @@
 import { useEffect, useState } from 'react'
 import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom'
-import { useQueryClient } from '@tanstack/react-query'
 import { AnimatePresence, motion } from 'framer-motion'
 import api from '../lib/api'
 import toast from '../lib/toast'
 import { images } from '../constants/images'
-import { useAuth, homeFor } from '../context/AuthContext'
+import { useAuth, useSignIn, homeFor } from '../context/AuthContext'
 import SafeImage from '../components/SafeImage'
 import Icon from '../components/Icon'
 import AuthShell from '../components/AuthShell'
@@ -24,8 +23,8 @@ const Login = () => {
     const [params] = useSearchParams()
     const next = params.get('next')
     const navigate = useNavigate()
-    const queryClient = useQueryClient()
     const { user, isLoading } = useAuth()
+    const signIn = useSignIn()
 
     const [email, setEmail] = useState(params.get('email') || '')
     const [password, setPassword] = useState('')
@@ -58,7 +57,7 @@ const Login = () => {
         setSubmitting(true)
         try {
             const { data } = await api.post('/auth/login', { email: activeEmail, password: activePassword })
-            await queryClient.invalidateQueries({ queryKey: ['me'] })
+            await signIn(data.user)
             toast.success(`Welcome back${data.user?.name ? `, ${data.user.name}` : ''}!`, 'Login successful')
             navigate(targetFor(data.user.role, next), { replace: true })
         } catch (err) {

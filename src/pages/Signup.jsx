@@ -1,12 +1,12 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
-import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { useQuery } from '@tanstack/react-query'
 import { AnimatePresence, motion } from 'framer-motion'
 import api, { errorMessage } from '../lib/api'
 import cities from '../constants/cities'
 import cuisines from '../constants/cuisines'
 import { images } from '../constants/images'
-import { homeFor } from '../context/AuthContext'
+import { homeFor, useSignIn } from '../context/AuthContext'
 import { useCity } from '../context/CityContext'
 import SafeImage from '../components/SafeImage'
 import Icon from '../components/Icon'
@@ -184,7 +184,7 @@ const RoleStep = ({ initial, onContinue }) => {
 const FormStep = ({ role, onBack }) => {
     const r = roles[role]
     const navigate = useNavigate()
-    const queryClient = useQueryClient()
+    const signIn = useSignIn()
     const [params] = useSearchParams()
     const { city: browsingCity, setCity } = useCity()
 
@@ -253,8 +253,8 @@ const FormStep = ({ role, onBack }) => {
         try {
             await api.post(endpoint[role], body)
             // Registering does not log in, so log in right away with the same details
-            await api.post('/auth/login', { email: body.email, password: body.password })
-            await queryClient.invalidateQueries({ queryKey: ['me'] })
+            const { data } = await api.post('/auth/login', { email: body.email, password: body.password })
+            await signIn(data.user)
             if (role === 'user') setCity(body.city)
             const next = params.get('next')
             // Customers go to Home (or back to the booking they started); partners go to their dashboard
