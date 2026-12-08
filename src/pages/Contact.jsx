@@ -2,8 +2,8 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useQuery, useQueries } from '@tanstack/react-query'
 import { AnimatePresence, motion } from 'framer-motion'
-import api from '../lib/api'
-import { contact, WEB3FORMS_KEY } from '../constants/contact'
+import api, { errorMessage } from '../lib/api'
+import { contact } from '../constants/contact'
 import { images } from '../constants/images'
 import SafeImage from '../components/SafeImage'
 import { FREE_DELIVERY_FROM, DELIVERY_FEE } from '../constants/grocery'
@@ -23,7 +23,6 @@ const subjects = [
 ]
 
 const MESSAGE_MAX = 1000
-const emailOk = (v) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)
 
 const faqs = [
     { q: 'How do I pay?', a: 'In cash, to the chef, after the meal. You pay the chef’s fee plus any groceries and delivery you added. There is no advance payment.' },
@@ -42,14 +41,13 @@ const fieldClass = (bad) => `mt-2 w-full rounded-lg border bg-cream/60 px-3.5 py
 
 const ContactForm = ({ onSent }) => {
     const { user } = useAuth()
-    const [form, setForm] = useState({ name: user?.name || '', email: user?.email || '', subject: subjects[0], message: '', botcheck: false })
+    const [form, setForm] = useState({ subject: subjects[0], message: '' })
     const [touched, setTouched] = useState({})
     const [status, setStatus] = useState({ state: 'idle', error: '' })
 
     const errors = {
-        name: form.name.trim().length < 2 ? 'Please enter your name' : '',
-        email: !emailOk(form.email.trim()) ? 'Please enter a valid email' : '',
-        message: form.message.trim().length < 10 ? 'Please write at least 10 characters' : ''
+        subject: form.subject.trim().length < 3 ? 'Please choose a subject' : '',
+        message: form.message.trim().length < 10 ? 'Please write at least 10 characters' : form.message.trim().length > MESSAGE_MAX ? `Please keep it under ${MESSAGE_MAX} characters` : ''
     }
     const set = (k) => (e) => setForm({ ...form, [k]: e.target.value })
     const blur = (k) => () => setTouched({ ...touched, [k]: true })
@@ -57,36 +55,18 @@ const ContactForm = ({ onSent }) => {
 
     const submit = async (e) => {
         e.preventDefault()
-        setTouched({ name: true, email: true, message: true })
-        if (errors.name || errors.email || errors.message) return
-        if (!WEB3FORMS_KEY) {
-            setStatus({ state: 'error', error: 'The contact form is not set up yet. Please try again later.' })
-            return
-        }
+        setTouched({ subject: true, message: true })
+        if (errors.subject || errors.message) return
         setStatus({ state: 'sending', error: '' })
         try {
-            const res = await fetch('https://api.web3forms.com/submit', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-                body: JSON.stringify({
-                    access_key: WEB3FORMS_KEY,
-                    subject: `Chef Haazir: ${form.subject}`,
-                    from_name: 'Chef Haazir website',
-                    name: form.name.trim(),
-                    email: form.email.trim(),
-                    topic: form.subject,
-                    message: form.message.trim(),
-                    botcheck: form.botcheck
-                })
-            })
-            const data = await res.json()
-            if (!data.success) throw new Error(data.message)
+            // Name and email are taken from your account on the server, so only these two are sent
+            await api.post('/contact', { subject: form.subject.trim(), message: form.message.trim() })
             setStatus({ state: 'idle', error: '' })
-            onSent(form.name.trim().split(' ')[0])
+            onSent(user.name.trim().split(' ')[0])
             setForm({ ...form, message: '' })
             setTouched({})
-        } catch {
-            setStatus({ state: 'error', error: 'Your message could not be sent. Please check your connection and try again.' })
+        } catch (error) {
+            setStatus({ state: 'error', error: error.response ? errorMessage(error) : 'Your message could not be sent. Please check your connection and try again.' })
         }
     }
 
@@ -94,25 +74,24 @@ const ContactForm = ({ onSent }) => {
         <form onSubmit={submit} noValidate className="rounded-xl border border-line bg-white p-6 shadow-card sm:p-7">
             <div className="grid gap-5 sm:grid-cols-2">
                 <div>
-                    <Label htmlFor="c-name">Aap ka naam / Full name</Label>
-                    <input id="c-name" value={form.name} onChange={set('name')} onBlur={blur('name')} maxLength={50} autoComplete="name" placeholder="e.g. Fatima Tariq" aria-invalid={!!show('name')} className={fieldClass(show('name'))} />
-                    {show('name') && <p className="mt-1.5 text-[12px] text-rust">{errors.name}</p>}
+                    <Label htmlFor="c-name" hint="From your account">Aap ka naam / Full name</Label>
+                    <input id="c-name" value={user.name} disabled className={`${fieldClass(false)} cursor-not-allowed text-ink/70`} />
                 </div>
                 <div>
-                    <Label htmlFor="c-email">Email address</Label>
-                    <input id="c-email" type="email" value={form.email} onChange={set('email')} onBlur={blur('email')} autoComplete="email" placeholder="you@example.com" aria-invalid={!!show('email')} className={fieldClass(show('email'))} />
-                    {show('email') && <p className="mt-1.5 text-[12px] text-rust">{errors.email}</p>}
+                    <Label htmlFor="c-email" hint="We reply here">Email address</Label>
+                    <input id="c-email" type="email" value={user.email} disabled className={`${fieldClass(false)} cursor-not-allowed text-ink/70`} />
                 </div>
             </div>
 
             <div className="mt-5">
                 <Label htmlFor="c-subject">Mauzoo / Subject</Label>
                 <span className="relative block">
-                    <select id="c-subject" value={form.subject} onChange={set('subject')} className={`${fieldClass(false)} appearance-none pr-10`}>
+                    <select id="c-subject" value={form.subject} onChange={set('subject')} onBlur={blur('subject')} aria-invalid={!!show('subject')} className={`${fieldClass(show('subject'))} appearance-none pr-10`}>
                         {subjects.map((s) => <option key={s}>{s}</option>)}
                     </select>
                     <Icon name="chevronDown" size={16} className="pointer-events-none absolute right-3.5 top-1/2 mt-1 -translate-y-1/2 text-muted" />
                 </span>
+                {show('subject') && <p className="mt-1.5 text-[12px] text-rust">{errors.subject}</p>}
             </div>
 
             <div className="mt-5">
@@ -121,9 +100,6 @@ const ContactForm = ({ onSent }) => {
                     placeholder="Tell us how we can help. For a booking, add the chef’s name, date and slot." aria-invalid={!!show('message')} className={`${fieldClass(show('message'))} resize-y`} />
                 {show('message') && <p className="mt-1.5 text-[12px] text-rust">{errors.message}</p>}
             </div>
-
-            {/* Spam trap for bots, hidden from people */}
-            <input type="checkbox" name="botcheck" tabIndex={-1} autoComplete="off" checked={form.botcheck} onChange={(e) => setForm({ ...form, botcheck: e.target.checked })} className="hidden" />
 
             {status.state === 'error' && <p role="alert" className="mt-4 rounded-lg bg-rust-soft px-4 py-3 text-[13px] text-rust-dark">{status.error}</p>}
 
@@ -135,6 +111,30 @@ const ContactForm = ({ onSent }) => {
             </div>
         </form>
     )
+}
+
+// Shown instead of the form to guests
+const LoginToMessage = () => (
+    <div className="rounded-xl border border-line bg-white p-6 shadow-card sm:p-7">
+        <div className="flex items-start gap-4">
+            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-sage-soft text-sage-dark"><Icon name="lock" size={20} /></span>
+            <div>
+                <h2 className="font-serif text-[22px] leading-tight">Log in to message us</h2>
+                <p className="mt-1.5 text-[13px] leading-relaxed text-muted">We send our reply to the email on your Chef Haazir account, so please log in first. It only takes a moment.</p>
+            </div>
+        </div>
+        <div className="mt-5 flex flex-wrap items-center gap-3 border-t border-line pt-5">
+            <Link to="/login?next=%2Fcontact" className="flex items-center gap-2 rounded-lg bg-sage-dark px-6 py-3 text-[14px] font-bold text-white shadow-sm transition hover:bg-sage">Log in <Icon name="arrowRight" size={16} /></Link>
+            <Link to="/signup" className="text-[13px] font-bold text-sage-dark underline-offset-4 hover:underline">New here? Create an account</Link>
+        </div>
+    </div>
+)
+
+// The form for logged-in users, the login card for guests
+const MessageUs = ({ onSent }) => {
+    const { user, isLoading } = useAuth()
+    if (isLoading) return <div className="h-80 animate-pulse rounded-xl border border-line bg-white" />
+    return user ? <ContactForm onSent={onSent} /> : <LoginToMessage />
 }
 
 const SentCard = ({ name, onAgain }) => (
@@ -306,7 +306,7 @@ const Contact = ({ portal = false }) => {
     if (portal) return (
         <div className="pb-10">
             <header className="mb-6"><p className="eyebrow">Partner support</p><h1 className="mt-1 font-serif text-[34px] font-semibold sm:text-[40px]">Help &amp; Concierge</h1><p className="mt-2 max-w-2xl text-[13px] leading-relaxed text-muted">Contact the Chef Haazir partner team about your account, bookings, schedule or earnings. We usually reply within a day.</p></header>
-            <div className="grid gap-5 xl:grid-cols-[minmax(0,1.4fr)_minmax(280px,1fr)] xl:items-start"><div className="space-y-4"><ContactForm onSent={setSentTo}/><AnimatePresence>{sentTo !== null && <SentCard name={sentTo} onAgain={() => setSentTo(null)}/>}</AnimatePresence></div><Assist portal/></div>
+            <div className="grid gap-5 xl:grid-cols-[minmax(0,1.4fr)_minmax(280px,1fr)] xl:items-start"><div className="space-y-4"><MessageUs onSent={setSentTo}/><AnimatePresence>{sentTo !== null && <SentCard name={sentTo} onAgain={() => setSentTo(null)}/>}</AnimatePresence></div><Assist portal/></div>
         </div>
     )
 
@@ -340,7 +340,7 @@ const Contact = ({ portal = false }) => {
             <div className="mx-auto max-w-7xl px-4 pt-10 md:px-8">
                 <div className="grid gap-6 lg:grid-cols-[1.45fr_1fr] lg:items-start">
                     <div className="space-y-5">
-                        <ContactForm onSent={setSentTo} />
+                        <MessageUs onSent={setSentTo} />
                         <AnimatePresence>{sentTo !== null && <SentCard name={sentTo} onAgain={() => setSentTo(null)} />}</AnimatePresence>
                     </div>
                     <Assist />

@@ -6,5 +6,3 @@ export const contact = {
     hours: ''              // e.g. 'Every day, 9:00 AM – 9:00 PM (PKT)'
 }
 
-// Web3Forms key (web3forms.com). Set VITE_WEB3FORMS_KEY in .env and on Vercel.
-export const WEB3FORMS_KEY = import.meta.env.VITE_WEB3FORMS_KEY || ''
